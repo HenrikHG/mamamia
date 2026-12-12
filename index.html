@@ -35,7 +35,7 @@ header{background:var(--red);color:#fff;padding:18px 0 0}
 .brand h1{font:700 clamp(30px,7vw,42px)/1.05 Fredoka,Nunito,sans-serif;margin:0;letter-spacing:.5px}
 .brand p{margin:2px 0 0;opacity:.92;font-size:15px}
 nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
-nav a{flex:none;color:#fff;text-decoration:none;font-weight:800;padding:10px 13px 12px;border-radius:12px 12px 0 0;opacity:.85}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:800;font-size:15px;padding:10px 10px 12px;border-radius:12px 12px 0 0;opacity:.85}
 nav a[aria-current=page]{background:var(--bg);color:var(--redd);opacity:1}
 </style>
 <header>
@@ -58,6 +58,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--redd);opacity:1}
     <nav id="nav">
       <a href="#learn" data-v="learn">Learn</a>
       <a href="#book" data-v="book">Book</a>
+      <a href="#stats" data-v="stats">Stats</a>
       <a href="#import" data-v="import">Import</a>
       <a href="#settings" data-v="settings">Settings</a>
     </nav>
@@ -148,6 +149,32 @@ textarea{min-height:140px}
 .prog i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
 .prev{font-size:14px;color:var(--mute);margin-top:8px}
 </style>
+<section class="view" id="v-stats">
+  <style>
+  .flame{display:inline-flex;align-items:center;gap:3px;color:var(--red)}.flame svg{width:16px;height:16px}
+  .hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:var(--red);color:#fff;border-radius:24px;padding:20px}
+  .hero svg{width:84px;height:84px}
+  .hero .num{font:700 clamp(44px,12vw,64px)/1 Fredoka,Nunito,sans-serif}
+  .hero p{margin:4px 0 0;opacity:.95}
+  .goalbar{height:10px;background:rgba(255,255,255,.3);border-radius:9px;overflow:hidden;margin-top:10px}.goalbar i{display:block;height:100%;background:var(--gold)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:18px 0}
+  .tile{border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+  .tile b{display:block;font:700 30px/1.1 Fredoka,Nunito,sans-serif}.tile span{color:var(--mute);font-size:14px}
+  .heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-top:8px}
+  .heat i{aspect-ratio:1;border-radius:4px;background:var(--soft)}
+  .heat .h1{background:color-mix(in srgb,var(--red) 30%,var(--soft))}.heat .h2{background:color-mix(in srgb,var(--red) 65%,var(--soft))}.heat .h3{background:var(--red)}
+  .bars{display:flex;align-items:flex-end;gap:5px;height:130px;margin-top:10px}
+  .bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mute)}
+  .bars i{display:block;width:100%;background:var(--red);border-radius:5px 5px 0 0;min-height:2px}
+  .bars .goalmet i{background:var(--t3)}
+  .lrows{display:grid;gap:6px;margin-top:8px}
+  .lr{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+  .lr .bar{margin:0;height:10px}.lr span:last-child{text-align:right;color:var(--mute)}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+  </style>
+  <div id="statsbox"></div>
+</section>
+
 <section class="view" id="v-import">
   <div class="panel">
     <h2>Import an Anki deck</h2>
@@ -173,10 +200,30 @@ textarea{min-height:140px}
 </section>
 
 <section class="view" id="v-settings">
+  <style>
+  .checks{list-style:none;padding:0;margin:14px 0 0}
+  .checks li{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+  .checks li>b{flex:none;width:22px;text-align:center;font-size:17px}
+  .checks .ok>b{color:var(--t3)}.checks .warn>b{color:var(--t2)}.checks .bad>b{color:var(--t1)}.checks .run>b{color:var(--mute)}
+  .meter{height:14px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:12px;display:none}
+  .meter i{display:block;height:100%;width:0;background:var(--t3);transition:width .08s}
+  .fix{margin-top:14px;border:2px solid var(--line);border-radius:16px;padding:4px 14px}
+  .fix summary{cursor:pointer;font-weight:800;padding:10px 0;min-height:44px}
+  .fix ol{margin:0 0 12px;padding-left:22px}.fix li{margin:6px 0}
+  </style>
+  <div class="panel" id="diag">
+    <h2>Sound &amp; microphone check</h2>
+    <p>Check whether this device can speak Chinese and hear you. Worth doing once on every new phone, tablet or computer.</p>
+    <div class="row" style="justify-content:flex-start"><button class="btn pri" id="tspeak">Test voice: <span class="hz">你好</span></button><button class="btn" id="tmic">Test microphone</button></div>
+    <div class="meter" id="meter"><i></i></div>
+    <ul class="checks" id="checks"></ul>
+    <div id="fixes"></div>
+  </div>
   <div class="panel">
     <h2>Settings</h2>
     <div class="grid2">
       <div><label class="f" for="snew">New words per day</label><input type="number" id="snew" min="0" max="200"></div>
+      <div><label class="f" for="sgoal">Daily goal (cards, for your streak)</label><input type="number" id="sgoal" min="1" max="500"></div>
       <div><label class="f" for="srate">Speech speed</label><input type="range" id="srate" min="0.5" max="1.2" step="0.05" style="width:100%;min-height:44px"></div>
     </div>
     <label class="f" for="slang">Meanings in</label>
@@ -283,7 +330,7 @@ function dbPut(st,k,v){mem[st].set(k,v);if(!idb)return Promise.resolve();return 
 function dbClear(){mem.kv.clear();mem.audio.clear();if(!idb)return Promise.resolve();return new Promise(res=>{try{const tx=idb.transaction(['kv','audio'],'readwrite');tx.objectStore('kv').clear();tx.objectStore('audio').clear();tx.oncomplete=()=>res()}catch(e){res()}})}
 
 const DEMO=[['你好','nǐ hǎo','hello'],['谢谢','xièxie','thank you'],['不客气','bú kèqi','you are welcome'],['老师','lǎoshī','teacher'],['学生','xuésheng','student'],['我','wǒ','I, me'],['你','nǐ','you'],['是','shì','to be'],['中国','Zhōngguó','China'],['德国','Déguó','Germany']];
-let S={books:{},cards:{},srs:{},set:{newPerDay:15,rate:0.85,voice:'',mode:'lesen',lang:'en'},day:{d:'',n:0}};
+let S={books:{},cards:{},srs:{},set:{newPerDay:15,rate:0.85,voice:'',mode:'lesen',lang:'en',goal:10},log:{},day:{d:'',n:0}};
 const save=()=>dbPut('kv','state',S);
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function dayStart(){const d=new Date();d.setHours(0,0,0,0);return d.getTime()}
@@ -382,6 +429,7 @@ function ivlFor(c,g){const r=S.srs[key(c)]||{ivl:0,ease:2.5,reps:0};
 const fmtI=d=>d===0?'< 10 min':d===1?'1 day':d<30?d+' days':d<365?Math.round(d/30)+' mo':(d/365).toFixed(1)+' yr';
 function grade(g){const c=cur,k=key(c),r=S.srs[k]||{ivl:0,ease:2.5,reps:0,lapses:0},isNew=!S.srs[k],iv=ivlFor(c,g);
   if(isNew)S.day.n++;
+  const L=dayLog();L.r++;if(g>1)L.c++;if(isNew)L.n++;
   if(g===1){r.lapses++;r.ease=Math.max(1.3,r.ease-0.2);r.reps=0;r.ivl=0;r.due=Date.now()+60e3;queue.splice(Math.min(3,queue.length),0,c)}
   else{r.ease=Math.max(1.3,r.ease+(g===2?-0.15:g===4?0.15:0));r.reps++;r.ivl=iv;r.due=dayStart()+iv*864e5+4*36e5}
   S.srs[k]=r;save();next()}
@@ -390,7 +438,7 @@ const ICON={spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
   slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 16c0-4 3.5-7 8-7s8 3 8 7z"/><path d="M19 13l2-1v-2M6 16l-1 3M16 16l1 3"/></svg>',
   mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'};
 function renderStudy(){const el=document.getElementById('study'),info=buildQueueInfo();
-  document.getElementById('qinfo').innerHTML='<b>'+(queue.length+(cur?1:0))+'</b> left today';
+  const sk=streaks();document.getElementById('qinfo').innerHTML='<b>'+(queue.length+(cur?1:0))+'</b> left today'+(sk.cur?' · <span class="flame">'+FLAME+'<b>'+sk.cur+'</b></span>':'');
   document.getElementById('linfo').textContent=info;
   if(!cur){el.innerHTML='<div class="card empty"><h2>'+(activeCards().length?'Done for today!':'No lesson switched on yet')+'</h2><p>'+(activeCards().length?'All due cards in this mode are done. Try another mode, or switch on the next lesson in the book.':'Switch on a lesson under “Book”, or import a deck.')+'</p><div class="row"><a class="btn pri" href="#book" style="text-decoration:none">Go to book</a></div></div>';return}
   const c=cur,exp=sandhi(c.hz,c.tones);
@@ -423,7 +471,7 @@ async function showResult(c,exp){const cv=document.getElementById('cv');let ref=
 function analyze(blob,c,exp){const note=document.getElementById('tnote');note.textContent='Analysing …';
   decode(blob).then(tr=>{if(!tr){note.textContent='I could not hear a voice. Speak a little louder and closer to the microphone.';return}
     const runs=segments(tr.st,exp.length);if(!runs.length){note.textContent='Too short or too quiet – please try again.';return}
-    const C=ctxOf(tr.st);lastRes={st:tr.st,runs,got:runs.map(r=>classify(tr.st,r,C,exp.length))};showResult(c,exp)}).catch(()=>{note.textContent='I could not read this recording.'})}
+    const C=ctxOf(tr.st);lastRes={st:tr.st,runs,got:runs.map(r=>classify(tr.st,r,C,exp.length))};{const L=dayLog();exp.forEach((t,k)=>{if(t!==5){L.tN++;if(lastRes.got[k]===t)L.tOk++}});save()}showResult(c,exp)}).catch(()=>{note.textContent='I could not read this recording.'})}
 let mr=null;
 function setupRec(c,exp){const b=document.getElementById('brec');
   b.onclick=async()=>{
@@ -507,7 +555,8 @@ function renderVoices(){const s=document.getElementById('svoice');if(!s)return;
   s.innerHTML='<option value="">Automatic</option>'+voices.map(v=>'<option'+(v.name===S.set.voice?' selected':'')+'>'+esc(v.name)+'</option>').join('');
   document.getElementById('vnote').textContent=voices.length?voices.length+' Chinese voice(s) found. Words with an original recording from a deck play that instead.':'No Chinese voice found on this device. Install Chinese (Mandarin) text-to-speech in your system settings; deck recordings still work.'}
 const sn=document.getElementById('snew'),sr=document.getElementById('srate');
-sn.onchange=()=>{S.set.newPerDay=Math.max(0,+sn.value||0);save()};sr.oninput=()=>{S.set.rate=+sr.value;save()};
+sn.onchange=()=>{S.set.newPerDay=Math.max(0,+sn.value||0);save()};
+document.getElementById('sgoal').onchange=e=>{S.set.goal=Math.max(1,+e.target.value||10);save()};sr.oninput=()=>{S.set.rate=+sr.value;save()};
 document.getElementById('svoice').onchange=e=>{S.set.voice=e.target.value;save()};
 document.getElementById('slang').onchange=e=>{S.set.lang=e.target.value;save()};
 const bs=t=>document.getElementById('bstatus').textContent=t;
@@ -516,18 +565,114 @@ document.getElementById('bload').onclick=()=>{try{const o=JSON.parse(document.ge
 let resetArm=false;document.getElementById('breset').onclick=async e=>{if(!resetArm){resetArm=true;e.target.textContent='Really delete everything?';return}
   await dbClear();S={books:{},cards:{},srs:{},set:S.set,day:{d:'',n:0}};seedDemo();await save();resetArm=false;e.target.textContent='Delete everything';bs('Deleted.')};
 
+
+
+/* ---------- Stats & streak ---------- */
+const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg>';
+const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+function dayLog(){S.log=S.log||{};const k=today();return S.log[k]||(S.log[k]={r:0,c:0,n:0,tOk:0,tN:0})}
+function streaks(){const goal=S.set.goal||10,met=d=>((S.log||{})[dkey(d)]||{}).r>=goal;
+  const d=new Date();let cur=0;const todayMet=met(d);if(!todayMet)d.setDate(d.getDate()-1);while(met(d)){cur++;d.setDate(d.getDate()-1)}
+  const keys=Object.keys(S.log||{}).map(k=>{const [y,m,dd]=k.split('-').map(Number);return new Date(y,m-1,dd)}).sort((a,b)=>a-b);
+  let best=0,run=0,prev=null;for(const k of keys){if(!met(k))continue;run=prev&&Math.round((k-prev)/864e5)===1?run+1:1;prev=k;best=Math.max(best,run)}
+  return {cur,best:Math.max(best,cur),todayMet,goal}}
+function renderStats(){const el=document.getElementById('statsbox'),sk=streaks(),L=(S.log||{})[today()]||{r:0,c:0,n:0,tOk:0,tN:0};
+  const all=Object.values(S.cards),act=activeCards(),modes=['lesen','hoeren','sprechen'];
+  const st=c=>{let best=0;modes.forEach(m=>{const r=S.srs[c.id+'#'+m];if(r)best=Math.max(best,r.ivl||0.5)});return best};
+  const seen=all.filter(c=>st(c)>0).length,known=all.filter(c=>st(c)>=3).length,master=all.filter(c=>st(c)>=21).length;
+  const now=Date.now(),eod=dayStart()+864e5,due1=Object.values(S.srs).filter(r=>r.due<eod+864e5&&r.due>=eod).length,due7=Object.values(S.srs).filter(r=>r.due<eod+7*864e5).length;
+  let tot=0,cor=0,tO=0,tN=0;const days=[];
+  for(let i=29;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const l=(S.log||{})[dkey(d)]||{};tot+=l.r||0;cor+=l.c||0;tO+=l.tOk||0;tN+=l.tN||0;if(i<14)days.push([d,l.r||0])}
+  const mx=Math.max(sk.goal,...days.map(x=>x[1]));
+  const heat=[];const start=new Date();start.setDate(start.getDate()-start.getDay()-7*11);
+  for(let i=0;i<84;i++){const d=new Date(start);d.setDate(start.getDate()+i);const r=((S.log||{})[dkey(d)]||{}).r||0,fut=d>new Date();
+    heat.push('<i title="'+d.toLocaleDateString()+': '+r+' cards" class="'+(fut?'':r>=sk.goal*2?'h3':r>=sk.goal?'h2':r>0?'h1':'')+'"'+(fut?' style="opacity:.25"':'')+'></i>')}
+  const B=S.books['Boya Elementary I']?'Boya Elementary I':Object.keys(S.books)[0];
+  const ls=B?Object.keys(S.books[B].lessons).map(Number).sort((a,b)=>a-b):[];
+  const lrows=ls.filter(l=>S.books[B].lessons[l].on||all.some(c=>c.book===B&&c.lesson===l&&st(c)>0)).map(l=>{const cs=all.filter(c=>c.book===B&&c.lesson===l),k=cs.filter(c=>st(c)>=3).length,p=cs.length?Math.round(k/cs.length*100):0;
+    return '<div class="lr"><span>'+(l===0?'Warm-up':'Lesson '+l)+'</span><div class="bar"><i style="width:'+p+'%"></i></div><span>'+p+'%</span></div>'}).join('');
+  const msg=sk.todayMet?'Daily goal reached – your streak is safe for today.':(sk.cur?'Study '+(sk.goal-L.r)+' more card'+(sk.goal-L.r===1?'':'s')+' today to keep your streak.':'Study '+sk.goal+' cards today to start a streak.');
+  el.innerHTML='<div class="hero">'+FLAME+'<div><div class="num">'+sk.cur+' day'+(sk.cur===1?'':'s')+'</div><p>'+msg+'</p><div class="goalbar"><i style="width:'+Math.min(100,L.r/sk.goal*100)+'%"></i></div><p style="font-size:14px">Today '+L.r+' / '+sk.goal+' cards · best streak '+sk.best+' day'+(sk.best===1?'':'s')+'</p></div></div>'+
+   '<div class="tiles"><div class="tile"><b>'+seen+'</b><span>of '+all.length+' words studied</span></div><div class="tile"><b>'+known+'</b><span>words known (3+ days)</span></div><div class="tile"><b>'+master+'</b><span>words mastered (3+ weeks)</span></div>'+
+   '<div class="tile"><b>'+(tot?Math.round(cor/tot*100):0)+'%</b><span>answers right (30 days)</span></div><div class="tile"><b>'+(tN?Math.round(tO/tN*100)+'%':'–')+'</b><span>tones right when speaking (30 days)</span></div><div class="tile"><b>'+due1+'</b><span>cards due tomorrow · '+due7+' this week</span></div></div>'+
+   '<div class="panel"><h2>Last 12 weeks</h2><div class="heat">'+heat.join('')+'</div><div class="legend"><span>Light: studied</span><span>Red: daily goal reached</span><span>Dark red: twice the goal</span></div></div>'+
+   '<div class="panel"><h2>Cards per day</h2><div class="bars">'+days.map(([d,r])=>'<div class="'+(r>=sk.goal?'goalmet':'')+'"><i style="height:'+(r/mx*100)+'%"></i>'+d.getDate()+'</div>').join('')+'</div><div class="legend"><span>Green: daily goal reached</span><span>Last 14 days</span></div></div>'+
+   (lrows?'<div class="panel"><h2>Words known per lesson</h2><p class="note">Lessons you have switched on or started. A word counts as known once you remember it for 3+ days.</p><div class="lrows">'+lrows+'</div></div>':'')}
+/* ---------- Device check ---------- */
+const PLAT=(()=>{const ua=navigator.userAgent,ipad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const os=ipad?'ipad':/iPhone|iPod/.test(ua)?'iphone':/Android/.test(ua)?'android':/CrOS/.test(ua)?'chromeos':/Windows/.test(ua)?'windows':/Macintosh|Mac OS X/.test(ua)?'mac':/Linux/.test(ua)?'linux':'other';
+  const br=/Edg[A\/]/.test(ua)?'Edge':/Firefox|FxiOS/.test(ua)?'Firefox':/OPR\//.test(ua)?'Opera':/SamsungBrowser/.test(ua)?'Samsung Internet':/Chrome|CriOS/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'your browser';return {os,br}})();
+const OSNAME={windows:'Windows computer',mac:'Mac',ipad:'iPad',iphone:'iPhone',android:'Android phone or tablet',chromeos:'Chromebook',linux:'Linux computer',other:'this device'};
+const FIXES={
+  windows:['Easiest fix: open this app in <b>Microsoft Edge</b>. Edge has Chinese online voices built in (for example “Microsoft Xiaoxiao Online”), so there is nothing to install.',
+    'In <b>Chrome</b>, the Chinese voice is the online voice “Google 普通话（中国大陆）”. It needs an internet connection and an up-to-date Chrome.',
+    'For <b>Firefox</b> (or to have a voice offline), install a Windows voice: Settings → Time &amp; language → Speech → Manage voices → Add voices → <b>Chinese (Simplified, China)</b>. If it is not offered there, first add the language under Time &amp; language → Language &amp; region → Add a language.',
+    'Close the browser completely and open the app again, then run the voice test.'],
+  mac:['System Settings → Accessibility → Spoken Content → System voice → <b>Manage Voices…</b> → Chinese (China mainland) → download a voice such as <b>Tingting</b>.',
+    'In Chrome you can also use the online voice “Google 普通话（中国大陆）” without installing anything.',
+    'Quit the browser (Cmd+Q), open the app again and run the voice test.'],
+  ipad:['Turn off <b>Silent mode</b> (bell icon in Control Center) and turn the volume up – speech in the browser follows the silent switch.',
+    'Settings → Accessibility → Spoken Content → <b>Voices</b> → Chinese (China mainland) → download a voice such as <b>Tingting</b>.',
+    'Close the browser tab, open the app again and run the voice test.'],
+  android:['Open the phone or tablet Settings and search for <b>“Text-to-speech”</b> (the menu names differ between manufacturers).',
+    'Choose <b>Speech Services by Google</b> as the preferred engine, open its settings (gear icon) → <b>Install voice data</b> → Chinese (Mandarin, China).',
+    'Use the app in <b>Chrome</b>. Samsung Internet and some other browsers have no speech output.',
+    'Close the browser, open the app again and run the voice test.'],
+  chromeos:['Chrome on a Chromebook includes the online voice “Google 普通话（中国大陆）”. Make sure you are online and Chrome is up to date.'],
+  linux:['Chrome and Firefox on Linux usually have no Chinese voice. Install speech-dispatcher with a Chinese voice (e.g. espeak-ng, sounds robotic), or use a phone or another computer.']};
+FIXES.iphone=FIXES.ipad;
+function renderFixes(){const el=document.getElementById('fixes');const mine=FIXES[PLAT.os];
+  const box=(k,open)=>'<details class="fix"'+(open?' open':'')+'><summary>'+(open?'Fix the voice on this '+OSNAME[k]:OSNAME[k][0].toUpperCase()+OSNAME[k].slice(1))+'</summary><ol>'+FIXES[k].map(x=>'<li>'+x+'</li>').join('')+'</ol></details>';
+  el.innerHTML=(mine?box(PLAT.os,true):'')+'<details class="fix"><summary>Other devices</summary>'+['windows','mac','ipad','android','chromeos','linux'].filter(k=>k!==PLAT.os&&!(PLAT.os==='iphone'&&k==='ipad')).map(k=>box(k,false)).join('')+'</details>'}
+const CHK={};
+function check(id,st,text){CHK[id]=[st,text];const order=['dev','tts','zh','play','mic'];
+  document.getElementById('checks').innerHTML=order.filter(k=>CHK[k]).map(k=>'<li class="'+CHK[k][0]+'"><b>'+({ok:'✓',warn:'!',bad:'✕',run:'…'}[CHK[k][0]])+'</b><span>'+CHK[k][1]+'</span></li>').join('')}
+function getVoicesSoon(){return new Promise(res=>{const ss=window.speechSynthesis;if(!ss)return res([]);let v=ss.getVoices();if(v.length)return res(v);
+  const t=setTimeout(()=>res(ss.getVoices()),1500);ss.addEventListener&&ss.addEventListener('voiceschanged',()=>{clearTimeout(t);res(ss.getVoices())},{once:true})})}
+async function runChecks(){renderFixes();
+  check('dev','ok','Detected: '+OSNAME[PLAT.os]+', '+esc(PLAT.br)+'.');
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){check('tts','bad','This browser has no speech output. '+(PLAT.os==='android'?'Use Chrome.':'Use Chrome, Edge or Safari.'));return}
+  check('tts','ok','Speech output is supported.');
+  const all=await getVoicesSoon();voices=all.filter(v=>/^(zh|cmn)/i.test(v.lang));renderVoices();
+  const cn=voices.filter(v=>/CN|Hans|cmn/i.test(v.lang));
+  if(!all.length)check('zh','warn','The browser has not listed any voices yet. Run the voice test – some browsers only load voices when speaking.');
+  else if(!voices.length)check('zh','bad','No Chinese voice found ('+all.length+' other voices installed). Follow the steps below, then reload the app.');
+  else check('zh',cn.length?'ok':'warn',(cn.length?'Chinese voice found: ':'Only non-Mainland Chinese voices found: ')+esc((cn.length?cn:voices).slice(0,3).map(v=>v.name+(v.localService?'':' (online)')).join(', '))+(voices.length>3?' and '+(voices.length-3)+' more':'')+'.')}
+document.getElementById('tspeak').onclick=()=>{const ss=window.speechSynthesis;if(!ss){check('play','bad','No speech output in this browser.');return}
+  check('play','run','Playing 你好 …');let started=false;
+  try{if(ss.speaking||ss.pending)ss.cancel();const all=ss.getVoices();if(all.length)voices=all.filter(v=>/^(zh|cmn)/i.test(v.lang));
+    const ut=new SpeechSynthesisUtterance('你好');ut.lang='zh-CN';ut.rate=S.set.rate;const v=voices.find(v=>v.name===S.set.voice)||voices.find(v=>/zh[-_]CN/i.test(v.lang))||voices[0];if(v)ut.voice=v;
+    ut.onstart=()=>{started=true;check('play',v?'ok':'warn',v?'Playing with “'+esc(v.name)+'”. If you heard nothing, turn the volume up'+(/ipad|iphone/.test(PLAT.os)?' and switch off Silent mode':'')+'.':'Something played, but without a Chinese voice it may be silent or sound wrong. Install a Chinese voice (steps below).')};
+    ut.onerror=e=>{if(e.error==='interrupted'||e.error==='canceled')return;started=true;check('play','bad','Speech failed ('+esc(e.error)+'). '+(e.error==='not-allowed'?'Tap the button again – the browser blocked sound before your first tap.':e.error==='language-unavailable'||e.error==='voice-unavailable'?'No Chinese voice – follow the steps below.':e.error==='network'?'The online voice needs internet.':'Follow the steps below.'))};
+    curUt=ut;ss.speak(ut);if(ss.paused)ss.resume();
+    setTimeout(()=>{if(!started)check('play','bad','Nothing started playing. This usually means there is no usable Chinese voice – follow the steps below, then close and reopen the browser.')},4000)}
+  catch(e){check('play','bad','Speech failed.')}};
+document.getElementById('tmic').onclick=async()=>{const b=document.getElementById('tmic'),m=document.getElementById('meter');
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){check('mic','bad','The microphone is not available here. Open the app from its https:// address (not inside another app’s preview).');return}
+  let s;try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
+  catch(e){check('mic','bad',e.name==='NotAllowedError'?'Microphone access was blocked. Allow it in the browser’s site settings (lock or settings icon next to the address), then try again.':e.name==='NotFoundError'?'No microphone found on this device.':'Microphone error: '+esc(e.name)+'.');return}
+  b.disabled=true;m.style.display='block';check('mic','run','Listening for 3 seconds – say a long “māāā”.');
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();try{await actx.resume()}catch(e){}
+  const src=actx.createMediaStreamSource(s),an=actx.createAnalyser();an.fftSize=2048;src.connect(an);const buf=new Float32Array(an.fftSize),rec=[];let peak=0;
+  const ch=[];const mrec=window.MediaRecorder?new MediaRecorder(s):null;if(mrec){mrec.ondataavailable=e=>ch.push(e.data);mrec.start()}
+  const t0=performance.now();await new Promise(res=>{const tick=()=>{an.getFloatTimeDomainData(buf);let e=0;for(const x of buf)e+=x*x;e=Math.sqrt(e/buf.length);peak=Math.max(peak,e);
+    m.firstElementChild.style.width=Math.min(100,e*400)+'%';if(performance.now()-t0<3000)requestAnimationFrame(tick);else res()};tick()});
+  if(mrec){await new Promise(r=>{mrec.onstop=r;mrec.stop()})}s.getTracks().forEach(t=>t.stop());src.disconnect();b.disabled=false;m.style.display='none';
+  let hz=0;if(ch.length)try{const tr=await decode(new Blob(ch,{type:mrec.mimeType}));if(tr){const v=tr.st.filter(y=>y!=null);hz=v.length>5?1:0}}catch(e){}
+  if(peak<0.01)check('mic','bad','The microphone works but was almost silent. Check that the right microphone is selected and not muted.');
+  else check('mic',hz?'ok':'warn',hz?'Microphone works and your voice pitch was detected – the tone check will work.':'The microphone picks up sound, but no clear voice pitch was found. Try again in a quieter place, closer to the microphone.')};
 /* ---------- Navigation ---------- */
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;S.set.mode=mode;save();document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));buildQueue();next()});
-function route(){const v=(location.hash||'#learn').slice(1),ok=['learn','book','import','settings'].includes(v)?v:'learn';
+function route(){const v=(location.hash||'#learn').slice(1),ok=['learn','book','stats','import','settings'].includes(v)?v:'learn';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
   document.querySelectorAll('#nav a').forEach(a=>{if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(ok==='learn'){buildQueue();next()}if(ok==='book')renderBooks();if(ok==='settings'){document.getElementById('slang').value=S.set.lang||'en';sn.value=S.set.newPerDay;sr.value=S.set.rate;loadVoices()}}
+  if(ok==='learn'){buildQueue();next()}if(ok==='book')renderBooks();if(ok==='stats')renderStats();if(ok==='settings'){runChecks();document.getElementById('slang').value=S.set.lang||'en';sn.value=S.set.newPerDay;document.getElementById('sgoal').value=S.set.goal||10;sr.value=S.set.rate;loadVoices()}}
 addEventListener('hashchange',route);
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(cur&&document.getElementById('cv'))showResult(cur,sandhi(cur.hz,cur.tones))},150)});
 async function preload(){const BN='Boya Elementary I';if(S.books[BN]&&S.books[BN].v===4)return;try{const d=await fetch('boya.json').then(r=>r.json());
     for(const id in S.cards)if(S.cards[id].book==='Demo'||(S.cards[id].book===BN&&!S.cards[id].audio?.startsWith('audio/')))delete S.cards[id];delete S.books['Demo'];
     const old=S.books[BN];d.forEach(w=>addCard(BN,w.l,w.hz,w.py,w.de,w.a?'audio/'+w.a:null,w.t,w.en));S.books[BN].v=4;if(!old){S.books[BN].lessons[0].on=true;S.books[BN].lessons[1].on=true}save()}catch(e){if(!Object.keys(S.cards).length){seedDemo();save()}}}
-(async()=>{await openDB();const s=await dbGet('kv','state');if(s&&s.cards)S=Object.assign(S,s,{set:Object.assign(S.set,s.set||{})});await preload();
+(async()=>{await openDB();const s=await dbGet('kv','state');if(s&&s.cards)S=Object.assign(S,s,{set:Object.assign(S.set,s.set||{}),log:s.log||{}});await preload();
   mode=S.set.mode||'lesen';document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));loadVoices();route()})();
 }
 </script>

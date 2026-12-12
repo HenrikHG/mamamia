@@ -30,6 +30,10 @@ button{cursor:pointer}
 
 <style>
 header{background:var(--red);color:#fff;padding:18px 0 0}
+header .wrap{position:relative}
+.acct{position:absolute;right:max(4vw,14px);top:0;min-width:44px;height:44px;padding:0 12px;border-radius:22px;background:#fff;color:var(--redd);display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.acct svg{width:20px;height:20px}.acct .dot{width:8px;height:8px;border-radius:50%;background:var(--t3)}.acct .dot.busy{background:var(--gold)}.acct .dot.err{background:var(--t1)}
+@media(max-width:600px){.acct span.lbl{display:none}.brand{padding-right:50px}}
 .brand{display:flex;align-items:center;gap:14px}
 .brand svg{width:64px;height:64px;flex:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18))}
 .brand h1{font:700 clamp(30px,7vw,42px)/1.05 Fredoka,Nunito,sans-serif;margin:0;letter-spacing:.5px}
@@ -41,6 +45,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--redd);opacity:1}
 </style>
 <header>
   <div class="wrap">
+    <a id="acct" class="acct" href="#account" aria-label="Account"></a>
     <div class="brand">
       <svg viewBox="0 0 128 128" aria-hidden="true">
         <circle cx="58" cy="68" r="56" fill="#fff"/>
@@ -109,6 +114,7 @@ main.wrap{padding-top:22px;padding-bottom:60px}
     <button data-m="hoeren" aria-pressed="false">Listen</button>
     <button data-m="sprechen" aria-pressed="false">Speak</button>
   </div>
+  <div id="acctnudge"></div>
   <div class="meta"><span id="qinfo"></span><span id="linfo"></span></div>
   <div id="study"></div>
 </section>
@@ -228,6 +234,12 @@ One word per line, no numbering, no heading, nothing else.</pre>
   .fix{margin-top:14px;border:2px solid var(--line);border-radius:16px;padding:4px 14px}
   .fix summary{cursor:pointer;font-weight:800;padding:10px 0;min-height:44px}
   .fix ol{margin:0 0 12px;padding-left:22px}.fix li{margin:6px 0}
+#set-account form{display:grid;gap:4px;max-width:420px}
+.tabs2{display:flex;gap:6px;margin:6px 0 4px}.tabs2 button{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800}.tabs2 button[aria-pressed=true]{border-color:var(--red);color:var(--redd)}
+.linkbtn{background:none;border:0;color:var(--redd);font-weight:700;text-decoration:underline;padding:8px 0;min-height:44px;text-align:left}
+.nudge{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:16px;padding:12px 14px;margin:14px 0 0;font-size:15px}.nudge p{margin:0;flex:1 1 220px}
+.err{color:var(--t1)}.okc{color:var(--t3)}
+
   .setwrap{display:grid;gap:0 22px}
   .side{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px}
   .side button{flex:none;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;text-align:left}
@@ -237,11 +249,16 @@ One word per line, no numbering, no heading, nothing else.</pre>
   </style>
   <div class="setwrap">
     <nav class="side" aria-label="Settings sections">
+      <button data-go="set-account">Account</button>
       <button data-go="set-general">General</button>
       <button data-go="diag">Sound &amp; mic check</button>
       <button data-go="set-backup">Backup &amp; reset</button>
     </nav>
     <div>
+  <div class="panel" id="set-account">
+    <h2>Account</h2>
+    <div id="acctbox"><p class="note">Loading …</p></div>
+  </div>
   <div class="panel" id="set-general">
     <h2>General</h2>
     <div class="grid2">
@@ -364,7 +381,8 @@ function dbClear(){mem.kv.clear();mem.audio.clear();if(!idb)return Promise.resol
 
 const DEMO=[['你好','nǐ hǎo','hello'],['谢谢','xièxie','thank you'],['不客气','bú kèqi','you are welcome'],['老师','lǎoshī','teacher'],['学生','xuésheng','student'],['我','wǒ','I, me'],['你','nǐ','you'],['是','shì','to be'],['中国','Zhōngguó','China'],['德国','Déguó','Germany']];
 let S={books:{},cards:{},srs:{},set:{newPerDay:15,rate:0.85,voice:'',mode:'lesen',lang:'en',goal:30,gv:2},log:{},day:{d:'',n:0}};
-const save=()=>dbPut('kv','state',S);
+const save=()=>{const p=dbPut('kv','state',S);if(typeof schedulePush==='function')schedulePush();return p};
+const touch=()=>{S.lts=Date.now()};
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function dayStart(){const d=new Date();d.setHours(0,0,0,0);return d.getTime()}
 function addCard(book,lesson,hz,py,de,audio,tones,en){const p=parsePinyin(py);if(tones)p.tones=tones;const id=book+'|'+lesson+'|'+hz+'|'+p.disp;
@@ -455,7 +473,7 @@ const activeCards=()=>Object.values(S.cards).filter(c=>S.books[c.book]&&S.books[
 const key=c=>c.id+'#'+mode;
 function buildQueue(){cram=false;if(S.day.d!==today())S.day={d:today(),n:0};const now=Date.now(),act=activeCards();
   const due=act.filter(c=>S.srs[key(c)]&&S.srs[key(c)].due<=now).sort((a,b)=>S.srs[key(a)].due-S.srs[key(b)].due);
-  const fresh=act.filter(c=>!S.srs[key(c)]).sort((a,b)=>a.book.localeCompare(b.book)||a.lesson-b.lesson).slice(0,Math.max(0,S.set.newPerDay-S.day.n));
+  const fresh=act.filter(c=>!S.srs[key(c)]).sort((a,b)=>a.book.localeCompare(b.book)||a.lesson-b.lesson).slice(0,Math.max(0,S.set.newPerDay-logAt(today()).n));
   queue=[...due,...fresh];return {due:due.length,fresh:fresh.length,act:act.length}}
 function ivlFor(c,g){const r=S.srs[key(c)]||{ivl:0,ease:2.5,reps:0};
   if(g===1)return 0;if(g===2)return Math.max(1,Math.round(r.ivl*1.2));if(g===3)return r.reps===0?1:r.reps===1?3:Math.round(Math.max(r.ivl,1)*r.ease);return r.reps===0?4:Math.round(Math.max(r.ivl,1)*r.ease*1.3)}
@@ -467,7 +485,7 @@ function grade(g){const c=cur,k=key(c),r=S.srs[k]||{ivl:0,ease:2.5,reps:0,lapses
   const L=dayLog();L.r++;if(g>1)L.c++;if(isNew)L.n++;
   if(g===1){r.lapses++;r.ease=Math.max(1.3,r.ease-0.2);r.reps=0;r.ivl=0;r.due=Date.now()+60e3;queue.splice(Math.min(3,queue.length),0,c)}
   else{r.ease=Math.max(1.3,r.ease+(g===2?-0.15:g===4?0.15:0));r.reps++;r.ivl=iv;r.due=dayStart()+iv*864e5+4*36e5}
-  S.srs[k]=r;save();next()}
+  r.t=Date.now();S.srs[k]=r;save();next()}
 function next(){cur=queue.shift()||null;shown=false;lastRes=null;renderStudy()}
 const ICON={spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
   slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 16c0-4 3.5-7 8-7s8 3 8 7z"/><path d="M19 13l2-1v-2M6 16l-1 3M16 16l1 3"/></svg>',
@@ -528,8 +546,8 @@ function renderBooks(){const el=document.getElementById('books'),names=Object.ke
     ls.map(l=>{const cs=cards.filter(c=>c.lesson===l),known=cs.filter(c=>{const r=S.srs[c.id+'#lesen'];return r&&r.ivl>=3}).length,pct=cs.length?Math.round(known/cs.length*100):0,id='sw-'+btoa(unescape(encodeURIComponent(bn))).replace(/\W/g,'')+'-'+l;
       return '<div class="lesson"><div class="lrow"><label class="lname" for="'+id+'">'+(l===0?'Warm-up (classroom phrases)':'Lesson '+l)+'<small>'+cs.length+(cs.length===1?' word':' words')+' · '+pct+'% known</small><div class="bar"><i style="width:'+pct+'%"></i></div></label><span class="sw"><input type="checkbox" role="switch" id="'+id+'" data-b="'+esc(bn)+'" data-l="'+l+'"'+(B.lessons[l].on?' checked':'')+'><span></span></span></div>'+
       '<details class="words"><summary>Show words</summary><div class="wl">'+cs.map(c=>'<span class="hz">'+colorHz(c.hz,c.tones)+'</span><span>'+colorPy(c.py)+'</span><span>'+esc(mean(c))+'</span>').join('')+'</div></details></div>'}).join('')+'</div>'}).join('');
-  el.querySelectorAll('input[data-l]').forEach(i=>i.onchange=()=>{S.books[i.dataset.b].lessons[i.dataset.l].on=i.checked;save();renderBooks()});
-  el.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const B=S.books[b.dataset.all];for(const l in B.lessons)B.lessons[l].on=b.dataset.v==='1';save();renderBooks()})}
+  el.querySelectorAll('input[data-l]').forEach(i=>i.onchange=()=>{S.books[i.dataset.b].lessons[i.dataset.l].on=i.checked;touch();save();renderBooks()});
+  el.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const B=S.books[b.dataset.all];for(const l in B.lessons)B.lessons[l].on=b.dataset.v==='1';touch();save();renderBooks()})}
 
 /* ---------- Import ---------- */
 const libs={};function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load library: '+src));document.head.appendChild(s)})}
@@ -591,10 +609,10 @@ function renderVoices(){const s=document.getElementById('svoice');if(!s)return;
   s.innerHTML='<option value="">Automatic</option>'+voices.map(v=>'<option'+(v.name===S.set.voice?' selected':'')+'>'+esc(v.name)+'</option>').join('');
   document.getElementById('vnote').textContent=voices.length?voices.length+' Chinese voice(s) found. Words with an original recording from a deck play that instead.':'No Chinese voice found on this device. Install Chinese (Mandarin) text-to-speech in your system settings; deck recordings still work.'}
 const sn=document.getElementById('snew'),sr=document.getElementById('srate');
-sn.onchange=()=>{S.set.newPerDay=Math.max(0,+sn.value||0);save()};
-document.getElementById('sgoal').onchange=e=>{S.set.goal=Math.max(1,+e.target.value||30);save()};sr.oninput=()=>{S.set.rate=+sr.value;save()};
+sn.onchange=()=>{S.set.newPerDay=Math.max(0,+sn.value||0);touch();save()};
+document.getElementById('sgoal').onchange=e=>{S.set.goal=Math.max(1,+e.target.value||30);touch();save()};sr.oninput=()=>{S.set.rate=+sr.value;touch();save()};
 document.getElementById('svoice').onchange=e=>{S.set.voice=e.target.value;save()};
-document.getElementById('slang').onchange=e=>{S.set.lang=e.target.value;save()};
+document.getElementById('slang').onchange=e=>{S.set.lang=e.target.value;touch();save()};
 const bs=t=>document.getElementById('bstatus').textContent=t;
 document.getElementById('bcopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));bs('Copied. Paste the text somewhere safe.')}catch(e){document.getElementById('brest').value=JSON.stringify(S);bs('Copying failed – the text is in the box below, select and copy it.')}};
 document.getElementById('bload').onclick=()=>{try{const o=JSON.parse(document.getElementById('brest').value);if(!o.cards||!o.books)throw 0;S=Object.assign(S,o);save();bs('Restored.');route()}catch(e){bs('That does not look like a backup.')}};
@@ -607,21 +625,22 @@ let resetArm=false;document.getElementById('breset').onclick=async e=>{if(!reset
 const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg>';
 const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 function dayLog(){S.log=S.log||{};const k=today();return S.log[k]||(S.log[k]={r:0,c:0,n:0,tOk:0,tN:0})}
-function streaks(){const goal=S.set.goal||30,met=d=>((S.log||{})[dkey(d)]||{}).r>=goal;
+function logAt(k){const o={r:0,c:0,n:0,tOk:0,tN:0};[S.log||{},...Object.values(S.rlogs||{})].forEach(L=>{const x=L[k];if(x)for(const f in o)o[f]+=x[f]||0});return o}
+function streaks(){const goal=S.set.goal||30,met=d=>logAt(dkey(d)).r>=goal;
   const d=new Date();let cur=0;const todayMet=met(d);if(!todayMet)d.setDate(d.getDate()-1);while(met(d)){cur++;d.setDate(d.getDate()-1)}
-  const keys=Object.keys(S.log||{}).map(k=>{const [y,m,dd]=k.split('-').map(Number);return new Date(y,m-1,dd)}).sort((a,b)=>a-b);
+  const keys=[...new Set([S.log||{},...Object.values(S.rlogs||{})].flatMap(Object.keys))].map(k=>{const [y,m,dd]=k.split('-').map(Number);return new Date(y,m-1,dd)}).sort((a,b)=>a-b);
   let best=0,run=0,prev=null;for(const k of keys){if(!met(k))continue;run=prev&&Math.round((k-prev)/864e5)===1?run+1:1;prev=k;best=Math.max(best,run)}
   return {cur,best:Math.max(best,cur),todayMet,goal}}
-function renderStats(){const el=document.getElementById('statsbox'),sk=streaks(),L=(S.log||{})[today()]||{r:0,c:0,n:0,tOk:0,tN:0};
+function renderStats(){const el=document.getElementById('statsbox'),sk=streaks(),L=logAt(today());
   const all=Object.values(S.cards),act=activeCards(),modes=['lesen','hoeren','sprechen'];
   const st=c=>{let best=0;modes.forEach(m=>{const r=S.srs[c.id+'#'+m];if(r)best=Math.max(best,r.ivl||0.5)});return best};
   const seen=all.filter(c=>st(c)>0).length,known=all.filter(c=>st(c)>=3).length,master=all.filter(c=>st(c)>=21).length;
   const now=Date.now(),eod=dayStart()+864e5,due1=Object.values(S.srs).filter(r=>r.due<eod+864e5&&r.due>=eod).length,due7=Object.values(S.srs).filter(r=>r.due<eod+7*864e5).length;
   let tot=0,cor=0,tO=0,tN=0;const days=[];
-  for(let i=29;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const l=(S.log||{})[dkey(d)]||{};tot+=l.r||0;cor+=l.c||0;tO+=l.tOk||0;tN+=l.tN||0;if(i<14)days.push([d,l.r||0])}
+  for(let i=29;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const l=logAt(dkey(d));tot+=l.r||0;cor+=l.c||0;tO+=l.tOk||0;tN+=l.tN||0;if(i<14)days.push([d,l.r||0])}
   const mx=Math.max(sk.goal,...days.map(x=>x[1]));
   const heat=[];const start=new Date();start.setDate(start.getDate()-start.getDay()-7*11);
-  for(let i=0;i<84;i++){const d=new Date(start);d.setDate(start.getDate()+i);const r=((S.log||{})[dkey(d)]||{}).r||0,fut=d>new Date();
+  for(let i=0;i<84;i++){const d=new Date(start);d.setDate(start.getDate()+i);const r=logAt(dkey(d)).r,fut=d>new Date();
     heat.push('<i title="'+d.toLocaleDateString()+': '+r+' cards" class="'+(fut?'':r>=sk.goal*2?'h3':r>=sk.goal?'h2':r>0?'h1':'')+'"'+(fut?' style="opacity:.25"':'')+'></i>')}
   const B=S.books['Boya Elementary I']?'Boya Elementary I':Object.keys(S.books)[0];
   const ls=B?Object.keys(S.books[B].lessons).map(Number).sort((a,b)=>a-b):[];
@@ -699,19 +718,85 @@ document.getElementById('tmic').onclick=async()=>{const b=document.getElementByI
   else check('mic',hz?'ok':'warn',hz?'Microphone works and your voice pitch was detected – the tone check will work.':'The microphone picks up sound, but no clear voice pitch was found. Try again in a quieter place, closer to the microphone.')};
 document.querySelectorAll('.side [data-go]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.go).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}));
 document.getElementById('mcopy').onclick=async e=>{try{await navigator.clipboard.writeText(document.getElementById('mprompt').textContent);e.target.textContent='Copied'}catch(err){e.target.textContent='Select the text above and copy it'}setTimeout(()=>e.target.textContent='Copy request',2500)};
+
+/* ---------- Accounts & sync (Supabase) ---------- */
+const SB_URL='https://lyyhvgplmgbigmihjoza.supabase.co',SB_KEY='sb_publishable_v79hfZPdrVzKqZTRxUcH8g_Ofa9Q2oh',SITE=location.origin+location.pathname;
+let sb=null,session=null,sbFail=false,syncSt='',syncMsg='',pushT=null,recovery=false,acctTab='in',acctNote='',syncing=null;
+const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
+function devId(){if(!S.dev)S.dev=Math.random().toString(36).slice(2,10);return S.dev}
+function payload(){const lessons={};for(const b in S.books){lessons[b]={};for(const l in S.books[b].lessons)lessons[b][l]=!!S.books[b].lessons[l].on}
+  const logs=Object.assign({},S.rlogs||{});logs[devId()]=S.log||{};
+  const st={newPerDay:S.set.newPerDay,rate:S.set.rate,lang:S.set.lang,goal:S.set.goal,gv:S.set.gv};
+  return {v:1,srs:S.srs,logs,set:st,lessons,custom:Object.values(S.cards).filter(c=>!c.pre&&c.book!=='Demo'),ts:S.lts||0}}
+function merge(r){if(!r||typeof r!=='object')return;
+  for(const k in r.srs||{}){const a=S.srs[k],b=r.srs[k];if(!b)continue;if(!a||(b.t||0)>(a.t||0)||(!a.t&&!b.t&&(b.reps||0)>(a.reps||0)))S.srs[k]=b}
+  S.rlogs=S.rlogs||{};for(const d in r.logs||{})if(d!==devId())S.rlogs[d]=r.logs[d];
+  (r.custom||[]).forEach(c=>{if(!c||!c.id||S.cards[c.id])return;S.cards[c.id]=c;if(!S.books[c.book])S.books[c.book]={lessons:{}};if(!S.books[c.book].lessons[c.lesson])S.books[c.book].lessons[c.lesson]={on:false}});
+  if((r.ts||0)>(S.lts||0)){Object.assign(S.set,r.set||{});for(const b in r.lessons||{}){if(!S.books[b])continue;for(const l in r.lessons[b])if(S.books[b].lessons[l])S.books[b].lessons[l].on=!!r.lessons[b][l]}S.lts=r.ts}}
+function setSync(st,msg){syncSt=st;syncMsg=msg||'';renderChip();const el=document.getElementById('syncline');if(el)el.innerHTML=syncText()}
+function syncText(){return syncSt==='busy'?'Syncing …':syncSt==='err'?'<span class="err">Sync failed: '+esc(syncMsg)+'. Your progress is safe on this device and will sync later.</span>':syncSt==='ok'?'<span class="okc">✓ Synced</span> '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):''}
+async function syncNow(){if(!sb||!session)return;if(syncing)return syncing;setSync('busy');
+  syncing=(async()=>{try{const uid=session.user.id;
+    const {data,error}=await sb.from('progress').select('data').eq('user_id',uid).maybeSingle();if(error)throw error;
+    if(data&&data.data)merge(data.data);await dbPut('kv','state',S);
+    const up=await sb.from('progress').upsert({user_id:uid,data:payload(),updated_at:new Date().toISOString()});if(up.error)throw up.error;
+    setSync('ok')}catch(e){setSync('err',e.message||'network error')}finally{syncing=null}})();return syncing}
+function schedulePush(){if(!session)return;clearTimeout(pushT);pushT=setTimeout(syncNow,4000)}
+document.addEventListener('visibilitychange',()=>{if(!session)return;if(document.visibilityState==='hidden'){clearTimeout(pushT);syncNow()}else syncNow().then(()=>{const v=(location.hash||'#learn').slice(1);if(v==='stats')renderStats();if(v==='book')renderBooks()})});
+function renderChip(){const a=document.getElementById('acct');if(!a)return;
+  if(session){const e=session.user.email||'?';a.innerHTML='<b>'+esc(e[0].toUpperCase())+'</b><span class="dot '+(syncSt==='busy'?'busy':syncSt==='err'?'err':'')+'"></span>';a.title='Signed in as '+e}
+  else a.innerHTML=PERSON+'<span class="lbl">Sign in</span>';
+  const n=document.getElementById('acctnudge');if(n)n.innerHTML=(!session&&sb&&!S.set.noNudge)?'<div class="nudge"><p><b>Keep your progress on every device.</b> Create a free account – your phone, tablet and computer then share one streak.</p><a class="btn pri" href="#account" style="text-decoration:none">Sign in</a><button class="btn ghost" id="nonudge">Not now</button></div>':'';
+  const nn=document.getElementById('nonudge');if(nn)nn.onclick=()=>{S.set.noNudge=true;save();renderChip()}}
+function acctMsg(t,bad){acctNote=(bad?'<span class="err">':'<span class="okc">')+esc(t)+'</span>';const m=document.getElementById('amsg');if(m)m.innerHTML=acctNote}
+function renderAcct(){const el=document.getElementById('acctbox');if(!el)return;
+  if(sbFail){el.innerHTML='<p>The account server could not be reached. You can keep learning – progress is saved on this device. If you are in mainland China, a VPN may be needed.</p>';return}
+  if(!sb){el.innerHTML='<p class="note">Loading …</p>';return}
+  if(recovery){el.innerHTML='<form id="afrm"><p>Choose a new password.</p><label class="f" for="apw">New password</label><input type="password" id="apw" autocomplete="new-password" minlength="6" required style="width:100%;min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg)"><div class="row" style="justify-content:flex-start"><button class="btn pri">Save password</button></div><p id="amsg"></p></form>';
+    document.getElementById('afrm').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.updateUser({password:document.getElementById('apw').value});if(error)acctMsg(error.message,true);else{recovery=false;acctMsg('Password saved – you are signed in.');setTimeout(renderAcct,1200)}};return}
+  if(session){el.innerHTML='<p>Signed in as <b>'+esc(session.user.email)+'</b>.</p><p id="syncline">'+syncText()+'</p><p class="note">Your progress, streak, lesson switches and own words sync automatically. Voice choice stays per device.</p><div class="row" style="justify-content:flex-start"><button class="btn pri" id="async">Sync now</button><button class="btn ghost" id="aout">Sign out</button></div>';
+    document.getElementById('async').onclick=()=>syncNow();
+    document.getElementById('aout').onclick=async()=>{await syncNow();await sb.auth.signOut();acctMsg('');renderAcct()};return}
+  const up=acctTab==='up',fg=acctTab==='forgot',inp='style="width:100%;min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg)"';
+  el.innerHTML='<p>'+(up?'Create a free account to keep your progress on all your devices.':fg?'Enter your email and we send you a link to set a new password.':'Sign in to sync your progress between phone, tablet and computer.')+'</p>'+
+    (fg?'':'<div class="tabs2"><button type="button" data-t="in" aria-pressed="'+!up+'">Sign in</button><button type="button" data-t="up" aria-pressed="'+up+'">Create account</button></div>')+
+    '<form id="afrm"><label class="f" for="aem">Email</label><input type="email" id="aem" autocomplete="email" required '+inp+'>'+
+    (fg?'':'<label class="f" for="apw">Password'+(up?' (at least 6 characters)':'')+'</label><input type="password" id="apw" minlength="6" autocomplete="'+(up?'new-password':'current-password')+'" required '+inp+'>')+
+    '<div class="row" style="justify-content:flex-start"><button class="btn pri">'+(up?'Create account':fg?'Send reset link':'Sign in')+'</button></div>'+
+    (up||fg?'':'<button type="button" class="linkbtn" id="aforgot">Forgot password?</button>')+(fg?'<button type="button" class="linkbtn" id="aback">Back to sign in</button>':'')+
+    '<p id="amsg">'+acctNote+'</p>'+(up?'<p class="note">The progress already on this device is added to your new account.</p>':'')+'</form>';
+  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{acctTab=b.dataset.t;acctNote='';renderAcct()});
+  const f=document.getElementById('aforgot');if(f)f.onclick=()=>{acctTab='forgot';acctNote='';renderAcct()};
+  const bk=document.getElementById('aback');if(bk)bk.onclick=()=>{acctTab='in';acctNote='';renderAcct()};
+  document.getElementById('afrm').onsubmit=async e=>{e.preventDefault();const em=document.getElementById('aem').value.trim(),pw=up||!fg?(document.getElementById('apw')||{}).value:'';
+    const btn=e.target.querySelector('.btn');btn.disabled=true;
+    try{if(fg){const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:SITE});if(error)throw error;acctMsg('If this email has an account, a reset link is on its way. Check your spam folder too.')}
+      else if(up){const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:SITE}});if(error)throw error;
+        if(!data.session)acctMsg('Almost done – open the confirmation link we emailed you, then sign in here.');}
+      else{const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error}}
+    catch(err){acctMsg(/Invalid login/i.test(err.message)?'Email or password is wrong.':/already registered/i.test(err.message)?'This email already has an account – sign in instead.':/rate limit/i.test(err.message)?'Too many emails right now – please try again in an hour.':err.message,true)}
+    finally{btn.disabled=false}}}
+function initAccounts(){renderChip();
+  loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js').then(()=>{
+    sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
+    sb.auth.onAuthStateChange((ev,s)=>{const was=!!session;session=s;
+      if(ev==='PASSWORD_RECOVERY'){recovery=true;location.hash='#account'}
+      if(s&&(!was||ev==='SIGNED_IN')){acctNote='';setTimeout(()=>syncNow().then(()=>{route()}),0)}
+      if(!s)setSync('');renderChip();renderAcct()});
+    renderChip();renderAcct()}).catch(()=>{sbFail=true;renderChip();renderAcct()})}
 /* ---------- Navigation ---------- */
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;S.set.mode=mode;save();document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));buildQueue();next()});
-function route(){const v=(location.hash||'#learn').slice(1),ok=['learn','book','stats','import','settings'].includes(v)?v:'learn';
+function route(){let v=(location.hash||'#learn').slice(1);if(/access_token|error_description|type=recovery/.test(v))v='learn';const toAcct=v==='account';if(toAcct)v='settings';const ok=['learn','book','stats','import','settings'].includes(v)?v:'learn';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
   document.querySelectorAll('#nav a').forEach(a=>{if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(ok==='learn'){buildQueue();next()}if(ok==='book')renderBooks();if(ok==='stats')renderStats();if(ok==='settings'){runChecks();document.getElementById('slang').value=S.set.lang||'en';sn.value=S.set.newPerDay;document.getElementById('sgoal').value=S.set.goal||30;sr.value=S.set.rate;loadVoices()}}
+  if(ok==='learn'){buildQueue();next()}if(ok==='book')renderBooks();if(ok==='stats')renderStats();if(ok==='settings'){runChecks();document.getElementById('slang').value=S.set.lang||'en';sn.value=S.set.newPerDay;document.getElementById('sgoal').value=S.set.goal||30;sr.value=S.set.rate;loadVoices();renderAcct();if(toAcct)setTimeout(()=>document.getElementById('set-account').scrollIntoView({block:'start'}),50)}}
 addEventListener('hashchange',route);
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(cur&&document.getElementById('cv'))showResult(cur,sandhi(cur.hz,cur.tones))},150)});
-async function preload(){const BN='Boya Elementary I';if(S.books[BN]&&S.books[BN].v===4)return;try{const d=await fetch('boya.json').then(r=>r.json());
-    for(const id in S.cards)if(S.cards[id].book==='Demo'||(S.cards[id].book===BN&&!S.cards[id].audio?.startsWith('audio/')))delete S.cards[id];delete S.books['Demo'];
-    const old=S.books[BN];d.forEach(w=>addCard(BN,w.l,w.hz,w.py,w.de,w.a?'audio/'+w.a:null,w.t,w.en));S.books[BN].v=4;if(!old){S.books[BN].lessons[0].on=true;S.books[BN].lessons[1].on=true}save()}catch(e){if(!Object.keys(S.cards).length){seedDemo();save()}}}
+async function preload(){const BN='Boya Elementary I';if(S.books[BN]&&S.books[BN].v===5)return;try{const d=await fetch('boya.json').then(r=>r.json());
+    for(const id in S.cards)if(S.cards[id].book==='Demo')delete S.cards[id];delete S.books['Demo'];
+    const old=S.books[BN];d.forEach(w=>{const id=addCard(BN,w.l,w.hz,w.py,w.de,w.a?'audio/'+w.a:null,w.t,w.en);S.cards[id].pre=1});S.books[BN].v=5;if(!old){S.books[BN].lessons[0].on=true;S.books[BN].lessons[1].on=true}save()}catch(e){if(!Object.keys(S.cards).length){seedDemo();save()}}}
 (async()=>{await openDB();const s=await dbGet('kv','state');if(s&&s.cards)S=Object.assign(S,s,{set:Object.assign(S.set,s.set||{}),log:s.log||{}});if(S.set.gv!==2){if(!S.set.goal||S.set.goal===10)S.set.goal=30;S.set.gv=2}await preload();
-  mode=S.set.mode||'lesen';document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));loadVoices();route()})();
+  mode=S.set.mode||'lesen';document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));loadVoices();route();initAccounts()})();
 }
 </script>
 </body>

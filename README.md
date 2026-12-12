@@ -1,5 +1,5 @@
 # Mǎ Mǎ Mia!
 
-Lern-App für die Vokabeln aus *Boya Chinese Elementary I*: Karteikarten mit verteilter Wiederholung, Sprachausgabe und Tonkurven-Analyse der eigenen Aussprache. Lektionen lassen sich einzeln per Schieberegler freischalten.
+Vocabulary trainer for *Boya Chinese Elementary I*: flashcards with spaced repetition, speech output and pitch-curve analysis of your own pronunciation. Lessons are switched on one by one with sliders.
 
-Läuft komplett im Browser, ohne Server. Der Lernstand liegt im Browser des jeweiligen Geräts.
+Runs entirely in the browser, no server. Progress is stored in the browser of each device.

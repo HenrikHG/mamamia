@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mǎ Mǎ Mia!</title>
-<meta name="claude:search" content="Eine Lern-App für chinesische Vokabeln mit Karteikarten, verteilter Wiederholung, Sprachausgabe und Tonkurven-Analyse der eigenen Aussprache. Lektionen eines Lehrbuchs werden per Schieberegler ein- und ausgeschaltet, Anki-Decks (.apkg) lassen sich importieren. Rote Kopfleiste mit Pferdelogo, farbige Töne, große Schriftzeichen. Ähnlich wie Anki oder Pleco-Karteikarten.">
+<meta name="claude:search" content="A Chinese vocabulary trainer with flashcards, spaced repetition, speech output and pitch-curve analysis of your own pronunciation. Textbook lessons are switched on and off with sliders, and Anki decks (.apkg) can be imported. Red header with a horse logo, colour-coded tones, large characters. Similar to Anki or Pleco flashcards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;600;800&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: fröhlich, verspielt, aber aufgeräumt wie ein gutes Lernheft
-   IDEA: ein Karteikasten mit Stempel-Logo, die Töne als farbige Linien
-   PICTURE: die große Karte mit Schriftzeichen und Tonkurve ist das Bild
-   COLOUR+TYPE: Zinnoberrot-Band, weiß/Tinte, Gold als Akzent; Fredoka, Nunito, Noto Sans SC
-   LAYOUT: Band oben mit Logo und Tabs, darunter eine ruhige Spalte bis 760px */
+/* VOICE: cheerful and playful, but tidy like a good exercise book
+   IDEA: a flashcard box with a stamp logo, tones as coloured lines
+   PICTURE: the big card with characters and tone curve
+   COLOUR+TYPE: vermilion band, white/ink, gold accent; Fredoka, Nunito, Noto Sans SC
+   LAYOUT: band on top with logo and tabs, a calm column up to 760px below */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#141016);--card:light-dark(#fff,#211a23);--soft:light-dark(#f6f1ef,#2a222c);--line:light-dark(#e8dfdb,#3a3040);--ink:light-dark(#1d1620,#f3ecef);--mute:light-dark(#6d6170,#b4a8b6);--red:#d9362b;--redd:light-dark(#b3241b,#e8574c);--gold:#f2b53a;--t1:light-dark(#d9362b,#ff6b5e);--t2:light-dark(#d97800,#ffad3b);--t3:light-dark(#238a3c,#4fd17a);--t4:light-dark(#1d64c2,#6aa8ff);--t5:light-dark(#8a8190,#9e94a3)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -52,14 +52,14 @@ nav a[aria-current=page]{background:var(--bg);color:var(--redd);opacity:1}
       </svg>
       <div>
         <h1>Mǎ Mǎ Mia!</h1>
-        <p>Boya-Vokabeln mit Ohr, Stimme und Tonkurve</p>
+        <p>Boya vocabulary by ear, voice and tone curve</p>
       </div>
     </div>
     <nav id="nav">
-      <a href="#lernen" data-v="lernen">Lernen</a>
-      <a href="#buch" data-v="buch">Buch</a>
-      <a href="#import" data-v="import">Importieren</a>
-      <a href="#einstellungen" data-v="einstellungen">Extras</a>
+      <a href="#learn" data-v="learn">Learn</a>
+      <a href="#book" data-v="book">Book</a>
+      <a href="#import" data-v="import">Import</a>
+      <a href="#settings" data-v="settings">Settings</a>
     </nav>
   </div>
 </header>
@@ -101,11 +101,11 @@ main{padding:22px 0 60px}
 @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(217,54,43,.25)}}
 </style>
 <main class="wrap">
-<section class="view" id="v-lernen">
-  <div class="seg" role="group" aria-label="Lernmodus">
-    <button data-m="lesen" aria-pressed="true">Lesen</button>
-    <button data-m="hoeren" aria-pressed="false">Hören</button>
-    <button data-m="sprechen" aria-pressed="false">Sprechen</button>
+<section class="view" id="v-learn">
+  <div class="seg" role="group" aria-label="Study mode">
+    <button data-m="lesen" aria-pressed="true">Read</button>
+    <button data-m="hoeren" aria-pressed="false">Listen</button>
+    <button data-m="sprechen" aria-pressed="false">Speak</button>
   </div>
   <div class="meta"><span id="qinfo"></span><span id="linfo"></span></div>
   <div id="study"></div>
@@ -133,7 +133,7 @@ details.words summary{cursor:pointer;color:var(--mute);font-size:14px;padding:2p
 .wl{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:2px 14px;font-size:15px;padding-bottom:8px}
 .wl .hz{font-size:20px}
 </style>
-<section class="view" id="v-buch"><div id="books"></div></section>
+<section class="view" id="v-book"><div id="books"></div></section>
 
 <style>
 .panel{border:2px solid var(--line);border-radius:22px;padding:18px;margin-bottom:22px}
@@ -150,46 +150,48 @@ textarea{min-height:140px}
 </style>
 <section class="view" id="v-import">
   <div class="panel">
-    <h2>Anki-Deck importieren</h2>
-    <p>Boya Elementary I ist schon eingebaut (724 Wörter, 31 Lektionen, mit deutscher Bedeutung). Hier kannst du ein Anki-Deck mit Audio hinzufügen, zum Beispiel „Boya_Chinese_Elementary_I_3rdEd“ von AnkiWeb – die Aufnahmen bleiben nur auf deinem Gerät.</p>
-    <label class="f" for="apkg">Deck-Datei (.apkg)</label>
+    <h2>Import an Anki deck</h2>
+    <p>Boya Elementary I is already built in (724 words, 31 lessons, English and German meanings). Here you can add an Anki deck with audio, for example “Boya_Chinese_Elementary_I_3rdEd” from AnkiWeb. Its recordings stay on your device only.</p>
+    <label class="f" for="apkg">Deck file (.apkg)</label>
     <input type="file" id="apkg" accept=".apkg,.colpkg,application/zip">
     <div class="prog" id="iprog"><i></i></div>
     <div class="status" id="istatus" role="status"></div>
     <div id="map"></div>
   </div>
   <div class="panel">
-    <h2>Lektion von Hand hinzufügen</h2>
-    <p>Eine Zeile pro Wort: Zeichen | Pinyin | Deutsch. Pinyin mit Tonzeichen oder Zahlen (ni3 hao3).</p>
+    <h2>Add a lesson by hand</h2>
+    <p>One line per word: characters | pinyin | meaning. Pinyin with tone marks or numbers (ni3 hao3).</p>
     <div class="grid2">
-      <div><label class="f" for="mbook">Buch</label><input type="text" id="mbook" value="Boya Elementary I"></div>
-      <div><label class="f" for="mles">Lektion</label><input type="number" id="mles" min="1" value="1"></div>
+      <div><label class="f" for="mbook">Book</label><input type="text" id="mbook" value="Boya Elementary I"></div>
+      <div><label class="f" for="mles">Lesson</label><input type="number" id="mles" min="1" value="1"></div>
     </div>
-    <label class="f" for="mtext">Wörter</label>
-    <textarea id="mtext" placeholder="你好 | nǐ hǎo | hallo&#10;谢谢 | xie4xie5 | danke"></textarea>
-    <div class="row" style="justify-content:flex-start"><button class="btn pri" id="madd">Hinzufügen</button></div>
+    <label class="f" for="mtext">Words</label>
+    <textarea id="mtext" placeholder="你好 | nǐ hǎo | hello&#10;谢谢 | xie4xie5 | thank you"></textarea>
+    <div class="row" style="justify-content:flex-start"><button class="btn pri" id="madd">Add</button></div>
     <div class="status" id="mstatus" role="status"></div>
   </div>
 </section>
 
-<section class="view" id="v-einstellungen">
+<section class="view" id="v-settings">
   <div class="panel">
-    <h2>Einstellungen</h2>
+    <h2>Settings</h2>
     <div class="grid2">
-      <div><label class="f" for="snew">Neue Wörter pro Tag</label><input type="number" id="snew" min="0" max="200"></div>
-      <div><label class="f" for="srate">Sprechtempo</label><input type="range" id="srate" min="0.5" max="1.2" step="0.05" style="width:100%;min-height:44px"></div>
+      <div><label class="f" for="snew">New words per day</label><input type="number" id="snew" min="0" max="200"></div>
+      <div><label class="f" for="srate">Speech speed</label><input type="range" id="srate" min="0.5" max="1.2" step="0.05" style="width:100%;min-height:44px"></div>
     </div>
-    <label class="f" for="svoice">Chinesische Stimme</label>
+    <label class="f" for="slang">Meanings in</label>
+    <select id="slang"><option value="en">English</option><option value="de">Deutsch</option></select>
+    <label class="f" for="svoice">Chinese voice</label>
     <select id="svoice"></select>
     <p class="note" id="vnote"></p>
   </div>
   <div class="panel">
-    <h2>Sicherung</h2>
-    <p>Dein Fortschritt liegt nur in diesem Browser. Kopiere ihn als Text, um ihn woanders einzufügen. Audio wird dabei nicht mitkopiert.</p>
-    <div class="row" style="justify-content:flex-start"><button class="btn" id="bcopy">Fortschritt kopieren</button><button class="btn ghost" id="breset">Alles löschen</button></div>
-    <label class="f" for="brest">Sicherung einfügen</label>
+    <h2>Backup</h2>
+    <p>Your progress is stored in this browser only. Copy it as text to paste it somewhere else. Audio is not included.</p>
+    <div class="row" style="justify-content:flex-start"><button class="btn" id="bcopy">Copy progress</button><button class="btn ghost" id="breset">Delete everything</button></div>
+    <label class="f" for="brest">Paste a backup</label>
     <textarea id="brest" style="min-height:80px"></textarea>
-    <div class="row" style="justify-content:flex-start"><button class="btn" id="bload">Wiederherstellen</button></div>
+    <div class="row" style="justify-content:flex-start"><button class="btn" id="bload">Restore</button></div>
     <div class="status" id="bstatus" role="status"></div>
   </div>
 </section>
@@ -215,14 +217,14 @@ function pbStrings(buf){ // MediaEntries: repeated MediaEntry entries=1 {string 
 async function parseApkg(buf,L){
   const zip=await L.JSZip.loadAsync(buf);
   let dbName=['collection.anki21b','collection.anki21','collection.anki2'].find(n=>zip.file(n));
-  if(!dbName)throw new Error('Keine Anki-Sammlung in der Datei gefunden.');
+  if(!dbName)throw new Error('No Anki collection found in this file.');
   let raw=await zip.file(dbName).async('uint8array');
   if(zstdMagic(raw))raw=L.fzstd.decompress(raw);
   const SQL=await L.initSqlJs();const db=new SQL.Database(raw);
   const q=(s)=>{const r=db.exec(s);return r.length?r[0].values:[]};
   const tables=q("select name from sqlite_master where type='table'").map(r=>r[0]);
   const counts=q('select mid,count(*) from notes group by mid order by 2 desc');
-  if(!counts.length)throw new Error('Das Deck enthält keine Notizen.');
+  if(!counts.length)throw new Error('The deck contains no notes.');
   const mid=counts[0][0];let fields;
   if(tables.includes('fields'))fields=q('select name from fields where ntid='+Number(mid)+' order by ord').map(r=>r[0]);
   if(!fields||!fields.length){const m=JSON.parse(q('select models from col')[0][0]||'{}')[String(mid)];fields=m?m.flds.sort((a,b)=>a.ord-b.ord).map(f=>f.name):[]}
@@ -280,15 +282,16 @@ function dbGet(st,k){if(!idb)return Promise.resolve(mem[st].get(k));return new P
 function dbPut(st,k,v){mem[st].set(k,v);if(!idb)return Promise.resolve();return new Promise(res=>{try{const tx=idb.transaction(st,'readwrite');tx.objectStore(st).put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}})}
 function dbClear(){mem.kv.clear();mem.audio.clear();if(!idb)return Promise.resolve();return new Promise(res=>{try{const tx=idb.transaction(['kv','audio'],'readwrite');tx.objectStore('kv').clear();tx.objectStore('audio').clear();tx.oncomplete=()=>res()}catch(e){res()}})}
 
-const DEMO=[['你好','nǐ hǎo','hallo'],['谢谢','xièxie','danke'],['不客气','bú kèqi','gern geschehen'],['老师','lǎoshī','Lehrer, Lehrerin'],['学生','xuésheng','Schüler, Student'],['我','wǒ','ich'],['你','nǐ','du'],['是','shì','sein (ist, bin)'],['中国','Zhōngguó','China'],['德国','Déguó','Deutschland']];
-let S={books:{},cards:{},srs:{},set:{newPerDay:15,rate:0.85,voice:'',mode:'lesen'},day:{d:'',n:0}};
+const DEMO=[['你好','nǐ hǎo','hello'],['谢谢','xièxie','thank you'],['不客气','bú kèqi','you are welcome'],['老师','lǎoshī','teacher'],['学生','xuésheng','student'],['我','wǒ','I, me'],['你','nǐ','you'],['是','shì','to be'],['中国','Zhōngguó','China'],['德国','Déguó','Germany']];
+let S={books:{},cards:{},srs:{},set:{newPerDay:15,rate:0.85,voice:'',mode:'lesen',lang:'en'},day:{d:'',n:0}};
 const save=()=>dbPut('kv','state',S);
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function dayStart(){const d=new Date();d.setHours(0,0,0,0);return d.getTime()}
-function addCard(book,lesson,hz,py,de,audio,tones){const p=parsePinyin(py);if(tones)p.tones=tones;const id=book+'|'+lesson+'|'+hz+'|'+p.disp;
+function addCard(book,lesson,hz,py,de,audio,tones,en){const p=parsePinyin(py);if(tones)p.tones=tones;const id=book+'|'+lesson+'|'+hz+'|'+p.disp;
   if(!S.books[book])S.books[book]={lessons:{}};const B=S.books[book];if(!B.lessons[lesson])B.lessons[lesson]={on:false};
-  S.cards[id]={id,book,lesson:+lesson,hz,py:p.disp,tones:p.tones,de,audio:audio||null};return id}
-function seedDemo(){DEMO.forEach(w=>addCard('Beispiel (Demo)',1,w[0],w[1],w[2]));S.books['Beispiel (Demo)'].lessons[1].on=true}
+  S.cards[id]={id,book,lesson:+lesson,hz,py:p.disp,tones:p.tones,de,en:en||'',audio:audio||null};return id}
+const mean=c=>S.set.lang==='de'?(c.de||c.en):(c.en||c.de);
+function seedDemo(){DEMO.forEach(w=>addCard('Demo',1,w[0],w[1],w[2]));S.books['Demo'].lessons[1].on=true}
 
 /* ---------- Sprachausgabe ---------- */
 let voices=[];function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^zh|cmn/i.test(v.lang))}catch(e){voices=[]}renderVoices()}
@@ -300,8 +303,19 @@ async function packUrl(c){const f=c.audio.slice(6);if(urlCache[f])return urlCach
 async function play(card,slow){
   if(card.audio&&card.audio.startsWith('audio/')){try{const a=new Audio(await packUrl(card));a.playbackRate=slow?0.7:1;await a.play();return}catch(e){}}
   else if(card.audio){const u=urlCache[card.audio]||(await dbGet('audio',card.audio));if(u){const url=typeof u==='string'?u:(urlCache[card.audio]=URL.createObjectURL(u));urlCache[card.audio]=url;const a=new Audio(url);a.playbackRate=slow?0.7:1;try{await a.play();return}catch(e){}}}
-  try{speechSynthesis.cancel();const ut=new SpeechSynthesisUtterance(card.hz);ut.lang='zh-CN';ut.rate=(slow?0.6:1)*S.set.rate;
-    const v=voices.find(v=>v.name===S.set.voice)||voices.find(v=>/zh-CN|zh_CN/i.test(v.lang))||voices[0];if(v)ut.voice=v;speechSynthesis.speak(ut)}catch(e){}}
+  speak(card.hz,slow)}
+let curUt=null;
+function snote(t){const n=document.getElementById('snote');if(n)n.textContent=t}
+function speak(text,slow){const ss=window.speechSynthesis;
+  if(!ss||!window.SpeechSynthesisUtterance){snote('This browser has no speech output. Try Chrome or Safari.');return}
+  try{if(ss.speaking||ss.pending)ss.cancel();
+    const all=ss.getVoices();if(all.length)voices=all.filter(v=>/^(zh|cmn)/i.test(v.lang));
+    const ut=new SpeechSynthesisUtterance(text);ut.lang='zh-CN';ut.rate=(slow?0.6:1)*S.set.rate;
+    const v=voices.find(v=>v.name===S.set.voice)||voices.find(v=>/zh[-_]CN/i.test(v.lang))||voices[0];if(v)ut.voice=v;
+    if(all.length&&!voices.length)snote('No Chinese voice on this device – install Chinese (Mandarin) text-to-speech in your system settings.');
+    ut.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')snote('Speech output failed ('+e.error+'). Check that a Chinese voice is installed and your phone is not on silent.')};
+    ut.onstart=()=>snote('');
+    curUt=ut;ss.speak(ut);if(ss.paused)ss.resume()}catch(e){snote('Speech output failed.')}}
 
 /* ---------- Tonhöhe ---------- */
 function track(data,sr){
@@ -365,7 +379,7 @@ function buildQueue(){if(S.day.d!==today())S.day={d:today(),n:0};const now=Date.
   queue=[...due,...fresh];return {due:due.length,fresh:fresh.length,act:act.length}}
 function ivlFor(c,g){const r=S.srs[key(c)]||{ivl:0,ease:2.5,reps:0};
   if(g===1)return 0;if(g===2)return Math.max(1,Math.round(r.ivl*1.2));if(g===3)return r.reps===0?1:r.reps===1?3:Math.round(Math.max(r.ivl,1)*r.ease);return r.reps===0?4:Math.round(Math.max(r.ivl,1)*r.ease*1.3)}
-const fmtI=d=>d===0?'< 10 Min':d===1?'1 Tag':d<30?d+' Tage':d<365?Math.round(d/30)+' Mon.':(d/365).toFixed(1)+' J.';
+const fmtI=d=>d===0?'< 10 min':d===1?'1 day':d<30?d+' days':d<365?Math.round(d/30)+' mo':(d/365).toFixed(1)+' yr';
 function grade(g){const c=cur,k=key(c),r=S.srs[k]||{ivl:0,ease:2.5,reps:0,lapses:0},isNew=!S.srs[k],iv=ivlFor(c,g);
   if(isNew)S.day.n++;
   if(g===1){r.lapses++;r.ease=Math.max(1.3,r.ease-0.2);r.reps=0;r.ivl=0;r.due=Date.now()+60e3;queue.splice(Math.min(3,queue.length),0,c)}
@@ -376,19 +390,19 @@ const ICON={spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
   slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 16c0-4 3.5-7 8-7s8 3 8 7z"/><path d="M19 13l2-1v-2M6 16l-1 3M16 16l1 3"/></svg>',
   mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'};
 function renderStudy(){const el=document.getElementById('study'),info=buildQueueInfo();
-  document.getElementById('qinfo').innerHTML='<b>'+(queue.length+(cur?1:0))+'</b> heute offen';
+  document.getElementById('qinfo').innerHTML='<b>'+(queue.length+(cur?1:0))+'</b> left today';
   document.getElementById('linfo').textContent=info;
-  if(!cur){el.innerHTML='<div class="card empty"><h2>'+(activeCards().length?'Geschafft für heute!':'Noch keine Lektion aktiv')+'</h2><p>'+(activeCards().length?'Alle fälligen Karten in diesem Modus sind durch. Probier einen anderen Modus oder schalte im Buch die nächste Lektion frei.':'Schalte unter „Buch“ eine Lektion ein oder importiere dein Deck.')+'</p><div class="row"><a class="btn pri" href="#buch" style="text-decoration:none">Zum Buch</a></div></div>';return}
+  if(!cur){el.innerHTML='<div class="card empty"><h2>'+(activeCards().length?'Done for today!':'No lesson switched on yet')+'</h2><p>'+(activeCards().length?'All due cards in this mode are done. Try another mode, or switch on the next lesson in the book.':'Switch on a lesson under “Book”, or import a deck.')+'</p><div class="row"><a class="btn pri" href="#book" style="text-decoration:none">Go to book</a></div></div>';return}
   const c=cur,exp=sandhi(c.hz,c.tones);
   let front='';
   if(mode==='lesen')front='<div class="big hz">'+colorHz(c.hz,c.tones)+'</div>';
-  if(mode==='hoeren')front='<div class="prompt">Was hörst du?</div>'+(shown?'<div class="big hz">'+colorHz(c.hz,c.tones)+'</div>':'');
-  if(mode==='sprechen')front='<div class="prompt">'+esc(c.de)+'</div>'+(shown?'<div class="big hz">'+colorHz(c.hz,c.tones)+'</div>':'');
-  const back=(mode==='sprechen'&&!shown)?'':'<div class="py '+(shown?'':'hidden')+'">'+colorPy(c.py)+'</div><div class="de '+(shown&&mode!=='sprechen'?'':'hidden')+'">'+esc(c.de)+'</div>';
-  const audioBtns=(mode!=='sprechen'||shown)?'<button class="btn" id="bplay" aria-label="Anhören">'+ICON.spk+'Anhören</button><button class="btn ghost" id="bslow" aria-label="Langsam anhören">'+ICON.slow+'Langsam</button>':'';
-  const tone=(mode==='sprechen'||shown)?'<div class="tone"><div class="fig"><canvas id="cv"></canvas></div><div class="chips" id="chips"></div><p class="note" id="tnote">'+(lastRes?'':'Sprich das Wort nach. Gestrichelt: die Form, die jeder Ton haben sollte. Grau: die Originalaufnahme, falls vorhanden.')+'</p><div class="row"><button class="btn" id="brec">'+ICON.mic+'Aufnehmen</button></div><div id="fb"></div></div>':'';
-  const ctrl=shown?'<div class="grades">'+[[1,'Nochmal'],[2,'Schwer'],[3,'Gut'],[4,'Leicht']].map(([g,l])=>'<button class="g'+g+'" data-g="'+g+'">'+l+'<small>'+fmtI(ivlFor(c,g))+'</small></button>').join('')+'</div>':'<div class="row"><button class="btn pri" id="bshow" style="min-width:60%">Aufdecken</button></div>';
-  el.innerHTML='<div class="card">'+front+back+'<div class="row">'+audioBtns+'</div>'+tone+'</div>'+ctrl;
+  if(mode==='hoeren')front='<div class="prompt">What do you hear?</div>'+(shown?'<div class="big hz">'+colorHz(c.hz,c.tones)+'</div>':'');
+  if(mode==='sprechen')front='<div class="prompt">'+esc(mean(c))+'</div>'+(shown?'<div class="big hz">'+colorHz(c.hz,c.tones)+'</div>':'');
+  const back=(mode==='sprechen'&&!shown)?'':'<div class="py '+(shown?'':'hidden')+'">'+colorPy(c.py)+'</div><div class="de '+(shown&&mode!=='sprechen'?'':'hidden')+'">'+esc(mean(c))+'</div>';
+  const audioBtns=(mode!=='sprechen'||shown)?'<button class="btn" id="bplay" aria-label="Listen">'+ICON.spk+'Play</button><button class="btn ghost" id="bslow" aria-label="Play slowly">'+ICON.slow+'Slow</button>':'';
+  const tone=(mode==='sprechen'||shown)?'<div class="tone"><div class="fig"><canvas id="cv"></canvas></div><div class="chips" id="chips"></div><p class="note" id="tnote">'+(lastRes?'':'Say the word. Dashed: the shape each tone should have. Grey: the original recording, if there is one.')+'</p><div class="row"><button class="btn" id="brec">'+ICON.mic+'Record</button></div><div id="fb"></div></div>':'';
+  const ctrl=shown?'<div class="grades">'+[[1,'Again'],[2,'Hard'],[3,'Good'],[4,'Easy']].map(([g,l])=>'<button class="g'+g+'" data-g="'+g+'">'+l+'<small>'+fmtI(ivlFor(c,g))+'</small></button>').join('')+'</div>':'<div class="row"><button class="btn pri" id="bshow" style="min-width:60%">Show answer</button></div>';
+  el.innerHTML='<div class="card">'+front+back+'<div class="row">'+audioBtns+'</div><p class="note" id="snote" role="status"></p>'+tone+'</div>'+ctrl;
   const q=s=>el.querySelector(s);
   q('#bplay')&&(q('#bplay').onclick=()=>play(c,false));q('#bslow')&&(q('#bslow').onclick=()=>play(c,true));
   q('#bshow')&&(q('#bshow').onclick=()=>{shown=true;renderStudy();if(mode!=='lesen')play(c)});
@@ -396,45 +410,45 @@ function renderStudy(){const el=document.getElementById('study'),info=buildQueue
   if(q('#brec'))setupRec(c,exp);
   if(mode==='hoeren'&&!shown)setTimeout(()=>play(c),150);
   if(q('#cv'))showResult(c,exp)}
-function buildQueueInfo(){const a=activeCards();const l=new Set(a.map(c=>c.book+c.lesson)).size;return a.length+' Wörter aus '+l+' Lektion'+(l===1?'':'en')}
+function buildQueueInfo(){const a=activeCards();const l=new Set(a.map(c=>c.book+c.lesson)).size;return a.length+' words from '+l+' lesson'+(l===1?'':'s')}
 async function showResult(c,exp){const cv=document.getElementById('cv');let ref=null;
   if(c.audio){if(!(c.audio in refCache)){refCache[c.audio]=null;const b=c.audio.startsWith('audio/')?await packUrl(c).then(u=>fetch(u)).then(r=>r.blob()).catch(()=>null):await dbGet('audio',c.audio);if(b&&typeof b!=='string')try{refCache[c.audio]=await decode(b)}catch(e){}}ref=refCache[c.audio]}
   drawTone(cv,lastRes,exp,ref);
   const chips=document.getElementById('chips');if(!chips)return;
   if(!lastRes){chips.innerHTML='';return}
   const syl=c.py.toLowerCase().match(SYL)||[];
-  chips.innerHTML=exp.map((t,k)=>{const got=lastRes.got[k],ok=t===5||got===t||(t===3&&got===1&&false);return '<span class="chip '+(ok?'ok':'no')+'"><span class="t'+t+'">'+esc(syl[k]||'?')+'</span> '+(t===5?'neutral':ok?'✓':'klang wie Ton '+(got||'?'))+'</span>'}).join('');
+  chips.innerHTML=exp.map((t,k)=>{const got=lastRes.got[k],ok=t===5||got===t||(t===3&&got===1&&false);return '<span class="chip '+(ok?'ok':'no')+'"><span class="t'+t+'">'+esc(syl[k]||'?')+'</span> '+(t===5?'neutral':ok?'✓':'sounded like tone '+(got||'?'))+'</span>'}).join('');
   const okN=exp.filter((t,k)=>t===5||lastRes.got[k]===t).length;
-  document.getElementById('tnote').textContent=okN+' von '+exp.length+' Tönen getroffen'+(exp.join()!==c.tones.join()?' (mit Tonwechsel: '+exp.join('-')+')':'')+'. Die Erkennung ist eine Schätzung.'}
-function analyze(blob,c,exp){const note=document.getElementById('tnote');note.textContent='Werte aus …';
-  decode(blob).then(tr=>{if(!tr){note.textContent='Ich konnte keine Stimme erkennen. Sprich etwas lauter und näher am Mikrofon.';return}
-    const runs=segments(tr.st,exp.length);if(!runs.length){note.textContent='Zu kurz oder zu leise – bitte noch einmal.';return}
-    const C=ctxOf(tr.st);lastRes={st:tr.st,runs,got:runs.map(r=>classify(tr.st,r,C,exp.length))};showResult(c,exp)}).catch(()=>{note.textContent='Diese Aufnahme konnte ich nicht lesen.'})}
+  document.getElementById('tnote').textContent=okN+' of '+exp.length+' tones right'+(exp.join()!==c.tones.join()?' (with tone change: '+exp.join('-')+')':'')+'. Detection is an estimate.'}
+function analyze(blob,c,exp){const note=document.getElementById('tnote');note.textContent='Analysing …';
+  decode(blob).then(tr=>{if(!tr){note.textContent='I could not hear a voice. Speak a little louder and closer to the microphone.';return}
+    const runs=segments(tr.st,exp.length);if(!runs.length){note.textContent='Too short or too quiet – please try again.';return}
+    const C=ctxOf(tr.st);lastRes={st:tr.st,runs,got:runs.map(r=>classify(tr.st,r,C,exp.length))};showResult(c,exp)}).catch(()=>{note.textContent='I could not read this recording.'})}
 let mr=null;
 function setupRec(c,exp){const b=document.getElementById('brec');
   b.onclick=async()=>{
     if(mr&&mr.state==='recording'){mr.stop();return}
     try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});const ch=[];
       mr=new MediaRecorder(s);mr.ondataavailable=e=>ch.push(e.data);
-      mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());b.classList.remove('rec');b.innerHTML=ICON.mic+'Aufnehmen';analyze(new Blob(ch,{type:mr.mimeType}),c,exp)};
-      mr.start();b.classList.add('rec');b.innerHTML=ICON.mic+'Stopp';setTimeout(()=>{if(mr&&mr.state==='recording')mr.stop()},4000)}
-    catch(e){const fb=document.getElementById('fb');fb.innerHTML='<div class="fallback">Das Mikrofon ist in dieser Ansicht gesperrt. Nimm das Wort stattdessen mit der Sprachaufnahme deines Handys auf und wähle die Datei hier aus:<br><input type="file" accept="audio/*" capture id="ffile" style="margin-top:8px"></div>';
+      mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());b.classList.remove('rec');b.innerHTML=ICON.mic+'Record';analyze(new Blob(ch,{type:mr.mimeType}),c,exp)};
+      mr.start();b.classList.add('rec');b.innerHTML=ICON.mic+'Stop';setTimeout(()=>{if(mr&&mr.state==='recording')mr.stop()},4000)}
+    catch(e){const fb=document.getElementById('fb');fb.innerHTML='<div class="fallback">The microphone is blocked here. Record the word with your phone’s voice recorder instead and choose the file:<br><input type="file" accept="audio/*" capture id="ffile" style="margin-top:8px"></div>';
       document.getElementById('ffile').onchange=ev=>{const f=ev.target.files[0];if(f)analyze(f,c,exp)}}}}
 
 /* ---------- Buch ---------- */
-function renderBooks(){const el=document.getElementById('books'),names=Object.keys(S.books).sort((a,b)=>(a.startsWith('Beispiel'))-(b.startsWith('Beispiel'))||a.localeCompare(b));
-  if(!names.length){el.innerHTML='<div class="panel empty"><h2>Noch kein Buch</h2><p>Importiere dein Deck unter „Importieren“.</p></div>';return}
+function renderBooks(){const el=document.getElementById('books'),names=Object.keys(S.books).sort((a,b)=>(a.startsWith('Demo'))-(b.startsWith('Demo'))||a.localeCompare(b));
+  if(!names.length){el.innerHTML='<div class="panel empty"><h2>No book yet</h2><p>Import a deck under “Import”.</p></div>';return}
   el.innerHTML=names.map(bn=>{const B=S.books[bn],ls=Object.keys(B.lessons).map(Number).sort((a,b)=>a-b),cards=Object.values(S.cards).filter(c=>c.book===bn);
     const on=ls.filter(l=>B.lessons[l].on).length;
-    return '<div class="book"><div class="bookhead"><div><h2>'+esc(bn)+'</h2><p>'+cards.length+(cards.length===1?' Wort':' Wörter')+' · '+on+' von '+ls.length+' Lektionen aktiv</p></div><div class="row" style="margin:0"><button class="btn" data-all="'+esc(bn)+'" data-v="1">Alle an</button><button class="btn ghost" data-all="'+esc(bn)+'" data-v="0">Alle aus</button></div></div>'+
+    return '<div class="book"><div class="bookhead"><div><h2>'+esc(bn)+'</h2><p>'+cards.length+(cards.length===1?' word':' words')+' · '+on+' of '+ls.length+' lessons on</p></div><div class="row" style="margin:0"><button class="btn" data-all="'+esc(bn)+'" data-v="1">All on</button><button class="btn ghost" data-all="'+esc(bn)+'" data-v="0">All off</button></div></div>'+
     ls.map(l=>{const cs=cards.filter(c=>c.lesson===l),known=cs.filter(c=>{const r=S.srs[c.id+'#lesen'];return r&&r.ivl>=3}).length,pct=cs.length?Math.round(known/cs.length*100):0,id='sw-'+btoa(unescape(encodeURIComponent(bn))).replace(/\W/g,'')+'-'+l;
-      return '<div class="lesson"><div class="lrow"><label class="lname" for="'+id+'">'+(l===0?'Einstieg (Unterrichtssätze)':'Lektion '+l)+'<small>'+cs.length+(cs.length===1?' Wort':' Wörter')+' · '+pct+' % sicher</small><div class="bar"><i style="width:'+pct+'%"></i></div></label><span class="sw"><input type="checkbox" role="switch" id="'+id+'" data-b="'+esc(bn)+'" data-l="'+l+'"'+(B.lessons[l].on?' checked':'')+'><span></span></span></div>'+
-      '<details class="words"><summary>Wörter zeigen</summary><div class="wl">'+cs.map(c=>'<span class="hz">'+colorHz(c.hz,c.tones)+'</span><span>'+colorPy(c.py)+'</span><span>'+esc(c.de)+'</span>').join('')+'</div></details></div>'}).join('')+'</div>'}).join('');
+      return '<div class="lesson"><div class="lrow"><label class="lname" for="'+id+'">'+(l===0?'Warm-up (classroom phrases)':'Lesson '+l)+'<small>'+cs.length+(cs.length===1?' word':' words')+' · '+pct+'% known</small><div class="bar"><i style="width:'+pct+'%"></i></div></label><span class="sw"><input type="checkbox" role="switch" id="'+id+'" data-b="'+esc(bn)+'" data-l="'+l+'"'+(B.lessons[l].on?' checked':'')+'><span></span></span></div>'+
+      '<details class="words"><summary>Show words</summary><div class="wl">'+cs.map(c=>'<span class="hz">'+colorHz(c.hz,c.tones)+'</span><span>'+colorPy(c.py)+'</span><span>'+esc(mean(c))+'</span>').join('')+'</div></details></div>'}).join('')+'</div>'}).join('');
   el.querySelectorAll('input[data-l]').forEach(i=>i.onchange=()=>{S.books[i.dataset.b].lessons[i.dataset.l].on=i.checked;save();renderBooks()});
   el.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const B=S.books[b.dataset.all];for(const l in B.lessons)B.lessons[l].on=b.dataset.v==='1';save();renderBooks()})}
 
 /* ---------- Import ---------- */
-const libs={};function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Bibliothek konnte nicht geladen werden: '+src));document.head.appendChild(s)})}
+const libs={};function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load library: '+src));document.head.appendChild(s)})}
 async function getLibs(){if(!window.JSZip)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
   if(!window.initSqlJs)await loadScript('https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm-memory-growth.js');
   if(!window.fzstd)await loadScript('https://cdn.jsdelivr.net/npm/fzstd@0.1.1/umd/index.js');
@@ -448,7 +462,7 @@ function guess(fields,notes){const n=Math.min(notes.length,60),col=i=>notes.slic
   const hz=pick(i=>/audio|sound|ton/.test(name(i))?0:score(i,v=>/[\u3400-\u9fff]/.test(strip(v))),/chines|hanzi|simpl|汉字|zeichen/);
   const py=pick(i=>i===hz?0:score(i,v=>/[āáǎàēéěèīíǐìōóǒòūúǔù]|[a-z]+[1-5]/i.test(strip(v))),/pinyin/);
   const au=pick(i=>score(i,v=>/\[sound:/.test(v))*(/deutsch|german|engl/.test(name(i))?0.2:1),/chin|zh|hanzi/);
-  const de=pick(i=>[hz,py,au].includes(i)?0:score(i,v=>/[a-zäöüß]{3}/i.test(strip(v))&&!/[\u3400-\u9fff]/.test(strip(v))),/deutsch|german|bedeut/);
+  const de=pick(i=>[hz,py,au].includes(i)?0:score(i,v=>/[a-zäöüß]{3}/i.test(strip(v))&&!/[\u3400-\u9fff]/.test(strip(v))),/english|meaning|deutsch|german|bedeut/);
   const le=pick(i=>[hz,py,au,de].includes(i)?0:score(i,v=>/^\s*\d+\s*$/.test(strip(v))),/lektion|lesson|nr|kapitel|chapter/);
   return {hz,py,de,au,le}}
 function lessonOf(note,m){if(m.le>=0){const v=parseInt(strip(note.f[m.le]),10);if(!isNaN(v))return m.div?Math.floor(v/100)||1:v}
@@ -457,61 +471,62 @@ function renderMap(){const el=document.getElementById('map');if(!parsed){el.inne
   const {fields,notes}=parsed,g=parsed.m,opt=sel=>'<option value="-1">–</option>'+fields.map((f,i)=>'<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc(f)+'</option>').join('');
   const lsSet=new Set(notes.map(n=>lessonOf(n,g)));
   const ex=notes.slice(0,3).map(n=>esc(strip(n.f[g.hz]||''))+' · '+esc(strip(n.f[g.py]||''))+' · '+esc(strip(n.f[g.de]||''))+' → L'+lessonOf(n,g)).join('<br>');
-  el.innerHTML='<label class="f" for="bname">Buchname</label><input type="text" id="bname" value="Boya Elementary I"><div class="grid2">'+
-    [['hz','Schriftzeichen'],['py','Pinyin'],['de','Deutsch'],['au','Audio (Chinesisch)'],['le','Lektion / Nr']].map(([k,l])=>'<div><label class="f" for="m-'+k+'">'+l+'</label><select id="m-'+k+'" data-k="'+k+'">'+opt(g[k])+'</select></div>').join('')+
-    '</div><label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:700"><input type="checkbox" id="mdiv"'+(g.div?' checked':'')+' style="width:22px;height:22px"> Nummer durch 100 teilen (1101 → Lektion 11)</label>'+
-    '<p class="prev">'+notes.length+' Wörter, '+lsSet.size+' Lektionen erkannt.<br>'+ex+'</p><div class="row" style="justify-content:flex-start"><button class="btn pri" id="doimp">Importieren</button></div>';
+  el.innerHTML='<label class="f" for="bname">Book name</label><input type="text" id="bname" value="Boya Elementary I"><div class="grid2">'+
+    [['hz','Characters'],['py','Pinyin'],['de','Meaning'],['au','Audio (Chinese)'],['le','Lesson / No.']].map(([k,l])=>'<div><label class="f" for="m-'+k+'">'+l+'</label><select id="m-'+k+'" data-k="'+k+'">'+opt(g[k])+'</select></div>').join('')+
+    '</div><label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:700"><input type="checkbox" id="mdiv"'+(g.div?' checked':'')+' style="width:22px;height:22px"> Divide number by 100 (1101 → lesson 11)</label>'+
+    '<p class="prev">'+notes.length+' words, '+lsSet.size+' lessons found.<br>'+ex+'</p><div class="row" style="justify-content:flex-start"><button class="btn pri" id="doimp">Import</button></div>';
   el.querySelectorAll('select').forEach(s=>s.onchange=()=>{g[s.dataset.k]=+s.value;renderMap()});
   document.getElementById('mdiv').onchange=e=>{g.div=e.target.checked;renderMap()};
   document.getElementById('doimp').onclick=doImport}
 const st=(t)=>document.getElementById('istatus').textContent=t;
 const prog=(p)=>{const b=document.getElementById('iprog');b.style.display=p==null?'none':'block';b.firstElementChild.style.width=(p||0)+'%'};
 document.getElementById('apkg').onchange=async e=>{const f=e.target.files[0];if(!f)return;parsed=null;renderMap();
-  try{st('Lade Werkzeuge …');prog(5);const L=await getLibs();st('Lese Deck ('+(f.size/1048576).toFixed(1)+' MB) …');prog(25);
+  try{st('Loading tools …');prog(5);const L=await getLibs();st('Reading deck ('+(f.size/1048576).toFixed(1)+' MB) …');prog(25);
     parsed=await parseApkg(await f.arrayBuffer(),L);prog(null);
     const m=guess(parsed.fields,parsed.notes);const nums=parsed.notes.map(n=>m.le>=0?parseInt(strip(n.f[m.le]),10):NaN).filter(v=>!isNaN(v));m.div=nums.length>0&&nums.filter(v=>v>=100).length>nums.length*0.8;parsed.m=m;
-    st('Deck gelesen. Prüfe kurz die Zuordnung der Felder:');renderMap()}
-  catch(err){prog(null);st('Fehler: '+err.message)}};
-async function doImport(){const {notes,m,getMedia}=parsed,book=(document.getElementById('bname').value||'Mein Buch').trim();
-  if(m.hz<0){st('Bitte wähle das Feld mit den Schriftzeichen.');return}
+    st('Deck read. Quickly check how the fields are mapped:');renderMap()}
+  catch(err){prog(null);st('Error: '+err.message)}};
+async function doImport(){const {notes,m,getMedia}=parsed,book=(document.getElementById('bname').value||'My book').trim();
+  if(m.hz<0){st('Please choose the field with the characters.');return}
   let n=0,a=0;prog(0);
   for(let i=0;i<notes.length;i++){const no=notes[i],hz=strip(no.f[m.hz]||'');if(!hz)continue;
     const snd=m.au>=0?sound(no.f[m.au]||''):null;let ak=null;
     if(snd){ak=book+'/'+snd;if(!(await dbGet('audio',ak))){const u=await getMedia(snd);if(u){await dbPut('audio',ak,new Blob([u],{type:/\.ogg$/i.test(snd)?'audio/ogg':/\.wav$/i.test(snd)?'audio/wav':'audio/mpeg'}));a++}else ak=null}}
     addCard(book,lessonOf(no,m),hz,m.py>=0?strip(no.f[m.py]||''):'',m.de>=0?strip(no.f[m.de]||''):'',ak);n++;
-    if(i%25===0){prog(i/notes.length*100);st('Importiere '+i+' / '+notes.length+' …');await new Promise(r=>setTimeout(r))}}
-  if(S.books['Beispiel (Demo)']&&book!=='Beispiel (Demo)'){for(const id in S.cards)if(S.cards[id].book==='Beispiel (Demo)')delete S.cards[id];delete S.books['Beispiel (Demo)']}
+    if(i%25===0){prog(i/notes.length*100);st('Importing '+i+' / '+notes.length+' …');await new Promise(r=>setTimeout(r))}}
+  if(S.books['Demo']&&book!=='Demo'){for(const id in S.cards)if(S.cards[id].book==='Demo')delete S.cards[id];delete S.books['Demo']}
   const B=S.books[book];if(B&&!Object.values(B.lessons).some(l=>l.on)){const first=Math.min(...Object.keys(B.lessons).map(Number));B.lessons[first].on=true}
-  await save();prog(null);parsed=null;renderMap();st(n+' Wörter und '+a+' Audiodateien importiert. Lektionen schaltest du unter „Buch“ frei.')}
-document.getElementById('madd').onclick=()=>{const book=document.getElementById('mbook').value.trim()||'Mein Buch',l=+document.getElementById('mles').value||1;let n=0;
+  await save();prog(null);parsed=null;renderMap();st(n+' words and '+a+' audio files imported. Switch on lessons under “Book”.')}
+document.getElementById('madd').onclick=()=>{const book=document.getElementById('mbook').value.trim()||'My book',l=+document.getElementById('mles').value||1;let n=0;
   document.getElementById('mtext').value.split('\n').forEach(line=>{const p=line.split(/\s*[|;\t]\s*/);if(p.length>=2&&/[\u3400-\u9fff]/.test(p[0])){addCard(book,l,p[0].trim(),p[1]||'',p[2]||'');n++}});
   if(n){S.books[book].lessons[l].on=true;save();document.getElementById('mtext').value=''}
-  document.getElementById('mstatus').textContent=n?n+' Wörter zu Lektion '+l+' hinzugefügt und aktiviert.':'Keine gültigen Zeilen gefunden.'};
+  document.getElementById('mstatus').textContent=n?n+' words added to lesson '+l+' and switched on.':'No valid lines found.'};
 
 /* ---------- Einstellungen ---------- */
 function renderVoices(){const s=document.getElementById('svoice');if(!s)return;
-  s.innerHTML='<option value="">Automatisch</option>'+voices.map(v=>'<option'+(v.name===S.set.voice?' selected':'')+'>'+esc(v.name)+'</option>').join('');
-  document.getElementById('vnote').textContent=voices.length?voices.length+' chinesische Stimme(n) gefunden. Hat ein Wort eine Originalaufnahme aus dem Deck, wird diese abgespielt.':'Keine chinesische Stimme gefunden. Installiere in den Systemeinstellungen deines Handys eine chinesische Sprachausgabe; Deck-Aufnahmen funktionieren trotzdem.'}
+  s.innerHTML='<option value="">Automatic</option>'+voices.map(v=>'<option'+(v.name===S.set.voice?' selected':'')+'>'+esc(v.name)+'</option>').join('');
+  document.getElementById('vnote').textContent=voices.length?voices.length+' Chinese voice(s) found. Words with an original recording from a deck play that instead.':'No Chinese voice found on this device. Install Chinese (Mandarin) text-to-speech in your system settings; deck recordings still work.'}
 const sn=document.getElementById('snew'),sr=document.getElementById('srate');
 sn.onchange=()=>{S.set.newPerDay=Math.max(0,+sn.value||0);save()};sr.oninput=()=>{S.set.rate=+sr.value;save()};
 document.getElementById('svoice').onchange=e=>{S.set.voice=e.target.value;save()};
+document.getElementById('slang').onchange=e=>{S.set.lang=e.target.value;save()};
 const bs=t=>document.getElementById('bstatus').textContent=t;
-document.getElementById('bcopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));bs('Kopiert. Füge den Text irgendwo sicher ein.')}catch(e){document.getElementById('brest').value=JSON.stringify(S);bs('Kopieren ging nicht – der Text steht unten im Feld, markiere und kopiere ihn.')}};
-document.getElementById('bload').onclick=()=>{try{const o=JSON.parse(document.getElementById('brest').value);if(!o.cards||!o.books)throw 0;S=Object.assign(S,o);save();bs('Wiederhergestellt.');route()}catch(e){bs('Das sieht nicht nach einer Sicherung aus.')}};
-let resetArm=false;document.getElementById('breset').onclick=async e=>{if(!resetArm){resetArm=true;e.target.textContent='Wirklich alles löschen?';return}
-  await dbClear();S={books:{},cards:{},srs:{},set:S.set,day:{d:'',n:0}};seedDemo();await save();resetArm=false;e.target.textContent='Alles löschen';bs('Gelöscht. Die Demo-Lektion ist wieder da.')};
+document.getElementById('bcopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));bs('Copied. Paste the text somewhere safe.')}catch(e){document.getElementById('brest').value=JSON.stringify(S);bs('Copying failed – the text is in the box below, select and copy it.')}};
+document.getElementById('bload').onclick=()=>{try{const o=JSON.parse(document.getElementById('brest').value);if(!o.cards||!o.books)throw 0;S=Object.assign(S,o);save();bs('Restored.');route()}catch(e){bs('That does not look like a backup.')}};
+let resetArm=false;document.getElementById('breset').onclick=async e=>{if(!resetArm){resetArm=true;e.target.textContent='Really delete everything?';return}
+  await dbClear();S={books:{},cards:{},srs:{},set:S.set,day:{d:'',n:0}};seedDemo();await save();resetArm=false;e.target.textContent='Delete everything';bs('Deleted.')};
 
 /* ---------- Navigation ---------- */
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;S.set.mode=mode;save();document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));buildQueue();next()});
-function route(){const v=(location.hash||'#lernen').slice(1),ok=['lernen','buch','import','einstellungen'].includes(v)?v:'lernen';
+function route(){const v=(location.hash||'#learn').slice(1),ok=['learn','book','import','settings'].includes(v)?v:'learn';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
   document.querySelectorAll('#nav a').forEach(a=>{if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(ok==='lernen'){buildQueue();next()}if(ok==='buch')renderBooks();if(ok==='einstellungen'){sn.value=S.set.newPerDay;sr.value=S.set.rate;loadVoices()}}
+  if(ok==='learn'){buildQueue();next()}if(ok==='book')renderBooks();if(ok==='settings'){document.getElementById('slang').value=S.set.lang||'en';sn.value=S.set.newPerDay;sr.value=S.set.rate;loadVoices()}}
 addEventListener('hashchange',route);
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(cur&&document.getElementById('cv'))showResult(cur,sandhi(cur.hz,cur.tones))},150)});
-async function preload(){const BN='Boya Elementary I';if(S.books[BN]&&S.books[BN].v===3)return;try{const d=await fetch('boya.json').then(r=>r.json());
-    for(const id in S.cards)if(S.cards[id].book==='Beispiel (Demo)'||(S.cards[id].book===BN&&!S.cards[id].audio?.startsWith('audio/')))delete S.cards[id];delete S.books['Beispiel (Demo)'];
-    const old=S.books[BN];d.forEach(w=>addCard(BN,w.l,w.hz,w.py,w.de,w.a?'audio/'+w.a:null,w.t));S.books[BN].v=3;if(!old){S.books[BN].lessons[0].on=true;S.books[BN].lessons[1].on=true}save()}catch(e){if(!Object.keys(S.cards).length){seedDemo();save()}}}
+async function preload(){const BN='Boya Elementary I';if(S.books[BN]&&S.books[BN].v===4)return;try{const d=await fetch('boya.json').then(r=>r.json());
+    for(const id in S.cards)if(S.cards[id].book==='Demo'||(S.cards[id].book===BN&&!S.cards[id].audio?.startsWith('audio/')))delete S.cards[id];delete S.books['Demo'];
+    const old=S.books[BN];d.forEach(w=>addCard(BN,w.l,w.hz,w.py,w.de,w.a?'audio/'+w.a:null,w.t,w.en));S.books[BN].v=4;if(!old){S.books[BN].lessons[0].on=true;S.books[BN].lessons[1].on=true}save()}catch(e){if(!Object.keys(S.cards).length){seedDemo();save()}}}
 (async()=>{await openDB();const s=await dbGet('kv','state');if(s&&s.cards)S=Object.assign(S,s,{set:Object.assign(S.set,s.set||{})});await preload();
   mode=S.set.mode||'lesen';document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));loadVoices();route()})();
 }

@@ -538,16 +538,25 @@ function setupRec(c,exp){const b=document.getElementById('brec');
       document.getElementById('ffile').onchange=ev=>{const f=ev.target.files[0];if(f)analyze(f,c,exp)}}}}
 
 /* ---------- Buch ---------- */
+let CLS=null;
+function myClass(){return CLS&&S.set.cls?CLS.find(c=>c.id===S.set.cls)||null:null}
+function locked(bn,l){const c=myClass();return !!c&&c.book===bn&&l<=c.lesson}
+function applyClass(){const c=myClass();if(!c||!S.books[c.book])return false;let ch=false;for(const l in S.books[c.book].lessons)if(+l<=c.lesson&&!S.books[c.book].lessons[l].on){S.books[c.book].lessons[l].on=true;ch=true}if(ch)save();return ch}
+async function loadClasses(){try{const j=await fetch('class.json?t='+Math.floor(Date.now()/6e4)).then(r=>r.json());CLS=j.classes||[];if(applyClass()){const v=(location.hash||'#learn').slice(1);if(v==='learn'){buildQueue();next()}}const v=(location.hash||'#learn').slice(1);if(v==='book')renderBooks()}catch(e){}}
+function classPanel(){if(!CLS||!CLS.length)return '';const c=CLS[0],on=S.set.cls===c.id,d=new Date(c.updated+'T12:00:00');
+  return '<div class="book classp"><div class="bookhead"><div class="lrow" style="width:100%"><label class="lname" for="clsw" style="font-size:18px">Synchronize with class progress<small>'+esc(c.name)+' · class is at lesson '+(+c.lesson)+' of '+esc(c.book)+' · updated '+d.toLocaleDateString([], {day:'numeric',month:'short'})+'</small></label><span class="sw"><input type="checkbox" role="switch" id="clsw"'+(on?' checked':'')+'><span></span></span></div></div>'+
+   '<p class="note" style="padding:0 18px 12px;margin:0">'+(on?'Lessons up to '+(+c.lesson)+' are switched on for you, and new ones switch on automatically when the class moves on. You can still switch on later lessons yourself.':'Switch this on to follow your class: all lessons up to the current one are switched on automatically.')+'</p></div>'}
 function renderBooks(){const el=document.getElementById('books'),names=Object.keys(S.books).sort((a,b)=>(a.startsWith('Demo'))-(b.startsWith('Demo'))||a.localeCompare(b));
   if(!names.length){el.innerHTML='<div class="panel empty"><h2>No book yet</h2><p>Import a deck under “Import”.</p></div>';return}
-  el.innerHTML=names.map(bn=>{const B=S.books[bn],ls=Object.keys(B.lessons).map(Number).sort((a,b)=>a-b),cards=Object.values(S.cards).filter(c=>c.book===bn);
+  el.innerHTML=classPanel()+names.map(bn=>{const B=S.books[bn],ls=Object.keys(B.lessons).map(Number).sort((a,b)=>a-b),cards=Object.values(S.cards).filter(c=>c.book===bn);
     const on=ls.filter(l=>B.lessons[l].on).length;
     return '<div class="book"><div class="bookhead"><div><h2>'+esc(bn)+'</h2><p>'+cards.length+(cards.length===1?' word':' words')+' · '+on+' of '+ls.length+' lessons on</p></div><div class="row" style="margin:0"><button class="btn" data-all="'+esc(bn)+'" data-v="1">All on</button><button class="btn ghost" data-all="'+esc(bn)+'" data-v="0">All off</button></div></div>'+
     ls.map(l=>{const cs=cards.filter(c=>c.lesson===l),known=cs.filter(c=>{const r=S.srs[c.id+'#lesen'];return r&&r.ivl>=3}).length,pct=cs.length?Math.round(known/cs.length*100):0,id='sw-'+btoa(unescape(encodeURIComponent(bn))).replace(/\W/g,'')+'-'+l;
-      return '<div class="lesson"><div class="lrow"><label class="lname" for="'+id+'">'+(l===0?'Warm-up (classroom phrases)':'Lesson '+l)+'<small>'+cs.length+(cs.length===1?' word':' words')+' · '+pct+'% known</small><div class="bar"><i style="width:'+pct+'%"></i></div></label><span class="sw"><input type="checkbox" role="switch" id="'+id+'" data-b="'+esc(bn)+'" data-l="'+l+'"'+(B.lessons[l].on?' checked':'')+'><span></span></span></div>'+
+      return '<div class="lesson"><div class="lrow"><label class="lname" for="'+id+'">'+(l===0?'Warm-up (classroom phrases)':'Lesson '+l)+'<small>'+cs.length+(cs.length===1?' word':' words')+' · '+pct+'% known</small><div class="bar"><i style="width:'+pct+'%"></i></div></label><span class="sw"><input type="checkbox" role="switch" id="'+id+'" data-b="'+esc(bn)+'" data-l="'+l+'"'+(B.lessons[l].on?' checked':'')+(locked(bn,l)?' disabled title="Switched on by your class"':'')+'><span></span></span></div>'+
       '<details class="words"><summary>Show words</summary><div class="wl">'+cs.map(c=>'<span class="hz">'+colorHz(c.hz,c.tones)+'</span><span>'+colorPy(c.py)+'</span><span>'+esc(mean(c))+'</span>').join('')+'</div></details></div>'}).join('')+'</div>'}).join('');
+  {const cw=el.querySelector('#clsw');if(cw)cw.onchange=()=>{S.set.cls=cw.checked?CLS[0].id:'';touch();applyClass();save();renderBooks()}}
   el.querySelectorAll('input[data-l]').forEach(i=>i.onchange=()=>{S.books[i.dataset.b].lessons[i.dataset.l].on=i.checked;touch();save();renderBooks()});
-  el.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const B=S.books[b.dataset.all];for(const l in B.lessons)B.lessons[l].on=b.dataset.v==='1';touch();save();renderBooks()})}
+  el.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const B=S.books[b.dataset.all];for(const l in B.lessons)B.lessons[l].on=b.dataset.v==='1';applyClass();touch();save();renderBooks()})}
 
 /* ---------- Import ---------- */
 const libs={};function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load library: '+src));document.head.appendChild(s)})}
@@ -726,13 +735,13 @@ const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 function devId(){if(!S.dev)S.dev=Math.random().toString(36).slice(2,10);return S.dev}
 function payload(){const lessons={};for(const b in S.books){lessons[b]={};for(const l in S.books[b].lessons)lessons[b][l]=!!S.books[b].lessons[l].on}
   const logs=Object.assign({},S.rlogs||{});logs[devId()]=S.log||{};
-  const st={newPerDay:S.set.newPerDay,rate:S.set.rate,lang:S.set.lang,goal:S.set.goal,gv:S.set.gv};
+  const st={newPerDay:S.set.newPerDay,rate:S.set.rate,lang:S.set.lang,goal:S.set.goal,gv:S.set.gv,cls:S.set.cls||''};
   return {v:1,srs:S.srs,logs,set:st,lessons,custom:Object.values(S.cards).filter(c=>!c.pre&&c.book!=='Demo'),ts:S.lts||0}}
 function merge(r){if(!r||typeof r!=='object')return;
   for(const k in r.srs||{}){const a=S.srs[k],b=r.srs[k];if(!b)continue;if(!a||(b.t||0)>(a.t||0)||(!a.t&&!b.t&&(b.reps||0)>(a.reps||0)))S.srs[k]=b}
   S.rlogs=S.rlogs||{};for(const d in r.logs||{})if(d!==devId())S.rlogs[d]=r.logs[d];
   (r.custom||[]).forEach(c=>{if(!c||!c.id||S.cards[c.id])return;S.cards[c.id]=c;if(!S.books[c.book])S.books[c.book]={lessons:{}};if(!S.books[c.book].lessons[c.lesson])S.books[c.book].lessons[c.lesson]={on:false}});
-  if((r.ts||0)>(S.lts||0)){Object.assign(S.set,r.set||{});for(const b in r.lessons||{}){if(!S.books[b])continue;for(const l in r.lessons[b])if(S.books[b].lessons[l])S.books[b].lessons[l].on=!!r.lessons[b][l]}S.lts=r.ts}}
+  if((r.ts||0)>(S.lts||0)){Object.assign(S.set,r.set||{});for(const b in r.lessons||{}){if(!S.books[b])continue;for(const l in r.lessons[b])if(S.books[b].lessons[l])S.books[b].lessons[l].on=!!r.lessons[b][l]}S.lts=r.ts;applyClass()}}
 function setSync(st,msg){syncSt=st;syncMsg=msg||'';renderChip();const el=document.getElementById('syncline');if(el)el.innerHTML=syncText()}
 function syncText(){return syncSt==='busy'?'Syncing …':syncSt==='err'?'<span class="err">Sync failed: '+esc(syncMsg)+'. Your progress is safe on this device and will sync later.</span>':syncSt==='ok'?'<span class="okc">✓ Synced</span> '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):''}
 async function syncNow(){if(!sb||!session)return;if(syncing)return syncing;setSync('busy');
@@ -796,7 +805,7 @@ async function preload(){const BN='Boya Elementary I';if(S.books[BN]&&S.books[BN
     for(const id in S.cards)if(S.cards[id].book==='Demo')delete S.cards[id];delete S.books['Demo'];
     const old=S.books[BN];d.forEach(w=>{const id=addCard(BN,w.l,w.hz,w.py,w.de,w.a?'audio/'+w.a:null,w.t,w.en);S.cards[id].pre=1});S.books[BN].v=5;if(!old){S.books[BN].lessons[0].on=true;S.books[BN].lessons[1].on=true}save()}catch(e){if(!Object.keys(S.cards).length){seedDemo();save()}}}
 (async()=>{await openDB();const s=await dbGet('kv','state');if(s&&s.cards)S=Object.assign(S,s,{set:Object.assign(S.set,s.set||{}),log:s.log||{}});if(S.set.gv!==2){if(!S.set.goal||S.set.goal===10)S.set.goal=30;S.set.gv=2}await preload();
-  mode=S.set.mode||'lesen';document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));loadVoices();route();initAccounts()})();
+  mode=S.set.mode||'lesen';document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));loadVoices();route();initAccounts();loadClasses()})();
 }
 </script>
 </body>

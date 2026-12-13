@@ -95,6 +95,10 @@ main.wrap{padding-top:22px;padding-bottom:60px}
 .grades small{display:block;font-weight:600;color:var(--mute);font-size:13px}
 .grades .g1{border-color:var(--t1)}.grades .g4{border-color:var(--t3)}
 .empty{padding:34px 10px;color:var(--mute)}
+.welcome{text-align:left}.welcome h2{font:700 28px/1.15 Fredoka,Nunito,sans-serif;margin:0 0 8px}
+.choice{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;margin:10px 0;min-height:60px}
+.choice:hover,.choice:focus-visible{border-color:var(--red)}.choice b{display:block;font-size:18px}.choice span{color:var(--mute);font-size:15px}
+#wclass{border-color:var(--red)}.welcome a{color:var(--redd);font-weight:700}
 .empty h2{color:var(--ink);font:700 26px/1.2 Fredoka,Nunito,sans-serif;margin:0 0 8px}
 .tone{margin-top:18px;text-align:left}
 .fig{position:relative;height:190px;background:var(--soft);border-radius:16px;overflow:hidden}
@@ -490,7 +494,16 @@ function next(){cur=queue.shift()||null;shown=false;lastRes=null;renderStudy()}
 const ICON={spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
   slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 16c0-4 3.5-7 8-7s8 3 8 7z"/><path d="M19 13l2-1v-2M6 16l-1 3M16 16l1 3"/></svg>',
   mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'};
-function renderStudy(){const el=document.getElementById('study'),info=buildQueueInfo();
+function needWelcome(){return !S.set.welcomed&&!session&&!Object.keys(S.srs).length}
+function renderWelcome(el){const c=CLS&&CLS[0];
+  el.innerHTML='<div class="card welcome"><h2>Welcome to Mǎ Mǎ Mia!</h2><p>Learn the vocabulary of <b>Boya Chinese Elementary I</b> with flashcards, colour-coded tones and a tone check for your own voice.</p><p><b>How do you want to start?</b></p>'+
+   (c?'<button class="choice" id="wclass"><b>Follow my class</b><span>'+esc(c.name)+' – switches on lessons 1–'+(+c.lesson)+' now, and new lessons when the class moves on.</span></button>':'')+
+   '<button class="choice" id="wself"><b>Choose lessons myself</b><span>Pick the lessons you want in the Book tab.</span></button>'+
+   '<p class="note">Already have an account? <a href="#account">Sign in</a> to bring your progress to this device.</p></div>';
+  document.getElementById('qinfo').textContent='';document.getElementById('linfo').textContent='';
+  const wc=document.getElementById('wclass');if(wc)wc.onclick=()=>{S.set.welcomed=true;S.set.cls=c.id;touch();applyClass();save();buildQueue();next();renderChip()};
+  document.getElementById('wself').onclick=()=>{S.set.welcomed=true;save();location.hash='#book'}}
+function renderStudy(){const el=document.getElementById('study');if(needWelcome()){renderWelcome(el);return}const info=buildQueueInfo();
   const sk=streaks();document.getElementById('qinfo').innerHTML='<b>'+(queue.length+(cur?1:0))+'</b> left today'+(sk.cur?' · <span class="flame">'+FLAME+'<b>'+sk.cur+'</b></span>':'');
   document.getElementById('linfo').textContent=info;
   if(!cur){el.innerHTML='<div class="card empty"><h2>'+(activeCards().length?'Done for today!':'No lesson switched on yet')+'</h2><p>'+(activeCards().length?'All due cards in this mode are done. Try another mode, or switch on the next lesson in the book.':'Switch on a lesson under “Book”, or import a deck.')+'</p><div class="row">'+(activeCards().length?'<button class="btn pri" id="bcram">Practise 20 more</button>':'')+'<a class="btn'+(activeCards().length?'':' pri')+'" href="#book" style="text-decoration:none">Go to book</a></div>'+(activeCards().length?'<p class="note">Extra practice counts toward your daily goal and does not change when cards are due.</p>':'')+'</div>';
@@ -542,7 +555,7 @@ let CLS=null;
 function myClass(){return CLS&&S.set.cls?CLS.find(c=>c.id===S.set.cls)||null:null}
 function locked(bn,l){const c=myClass();return !!c&&c.book===bn&&l<=c.lesson}
 function applyClass(){const c=myClass();if(!c||!S.books[c.book])return false;let ch=false;for(const l in S.books[c.book].lessons)if(+l<=c.lesson&&!S.books[c.book].lessons[l].on){S.books[c.book].lessons[l].on=true;ch=true}if(ch)save();return ch}
-async function loadClasses(){try{const j=await fetch('class.json?t='+Math.floor(Date.now()/6e4)).then(r=>r.json());CLS=j.classes||[];if(applyClass()){const v=(location.hash||'#learn').slice(1);if(v==='learn'){buildQueue();next()}}const v=(location.hash||'#learn').slice(1);if(v==='book')renderBooks()}catch(e){}}
+async function loadClasses(){try{const j=await fetch('class.json?t='+Math.floor(Date.now()/6e4)).then(r=>r.json());CLS=j.classes||[];if(applyClass()){const v=(location.hash||'#learn').slice(1);if(v==='learn'){buildQueue();next()}}const v=(location.hash||'#learn').slice(1);if(v==='book')renderBooks();if(v==='learn'&&needWelcome())renderStudy()}catch(e){}}
 function classPanel(){if(!CLS||!CLS.length)return '';const c=CLS[0],on=S.set.cls===c.id,d=new Date(c.updated+'T12:00:00');
   return '<div class="book classp"><div class="bookhead"><div class="lrow" style="width:100%"><label class="lname" for="clsw" style="font-size:18px">Synchronize with class progress<small>'+esc(c.name)+' · class is at lesson '+(+c.lesson)+' of '+esc(c.book)+' · updated '+d.toLocaleDateString([], {day:'numeric',month:'short'})+'</small></label><span class="sw"><input type="checkbox" role="switch" id="clsw"'+(on?' checked':'')+'><span></span></span></div></div>'+
    '<p class="note" style="padding:0 18px 12px;margin:0">'+(on?'Lessons up to '+(+c.lesson)+' are switched on for you, and new ones switch on automatically when the class moves on. You can still switch on later lessons yourself.':'Switch this on to follow your class: all lessons up to the current one are switched on automatically.')+'</p></div>'}
@@ -755,7 +768,7 @@ document.addEventListener('visibilitychange',()=>{if(!session)return;if(document
 function renderChip(){const a=document.getElementById('acct');if(!a)return;
   if(session){const e=session.user.email||'?';a.innerHTML='<b>'+esc(e[0].toUpperCase())+'</b><span class="dot '+(syncSt==='busy'?'busy':syncSt==='err'?'err':'')+'"></span>';a.title='Signed in as '+e}
   else a.innerHTML=PERSON+'<span class="lbl">Sign in</span>';
-  const n=document.getElementById('acctnudge');if(n)n.innerHTML=(!session&&sb&&!S.set.noNudge)?'<div class="nudge"><p><b>Keep your progress on every device.</b> Create a free account – your phone, tablet and computer then share one streak.</p><a class="btn pri" href="#account" style="text-decoration:none">Sign in</a><button class="btn ghost" id="nonudge">Not now</button></div>':'';
+  const n=document.getElementById('acctnudge');if(n)n.innerHTML=(!session&&sb&&!S.set.noNudge&&!needWelcome())?'<div class="nudge"><p><b>Keep your progress on every device.</b> Create a free account – your phone, tablet and computer then share one streak.</p><a class="btn pri" href="#account" style="text-decoration:none">Sign in</a><button class="btn ghost" id="nonudge">Not now</button></div>':'';
   const nn=document.getElementById('nonudge');if(nn)nn.onclick=()=>{S.set.noNudge=true;save();renderChip()}}
 function acctMsg(t,bad){acctNote=(bad?'<span class="err">':'<span class="okc">')+esc(t)+'</span>';const m=document.getElementById('amsg');if(m)m.innerHTML=acctNote}
 function renderAcct(){const el=document.getElementById('acctbox');if(!el)return;

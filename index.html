@@ -90,7 +90,10 @@ main.wrap{padding-top:22px;padding-bottom:60px}
 .prompt{font-size:24px;font-weight:800;padding:18px 0 6px}
 .hidden{visibility:hidden}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
-.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.actions{position:sticky;bottom:0;z-index:5;margin-top:14px;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 14px)}
+.actions .row{margin-top:0}
+@media(max-width:600px){header{padding-top:12px}.brand svg{width:48px;height:48px}.brand p{display:none}.brand h1{font-size:28px}nav{margin-top:10px}main.wrap{padding-top:14px}.meta{margin:10px 2px 8px}.card{padding:16px 14px 14px;border-radius:20px}.big{font-size:clamp(48px,15vw,80px)}.prompt{font-size:21px;padding:10px 0 4px}.py{font-size:22px}.de{font-size:17px;margin-top:2px}.card .row{margin-top:12px}.tone{margin-top:12px}.fig{height:150px}.grades button{min-height:54px}}
 .grades button{min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;line-height:1.15}
 .grades small{display:block;font-weight:600;color:var(--mute);font-size:13px}
 .grades .g1{border-color:var(--t1)}.grades .g4{border-color:var(--t3)}
@@ -490,7 +493,8 @@ function grade(g){const c=cur,k=key(c),r=S.srs[k]||{ivl:0,ease:2.5,reps:0,lapses
   if(g===1){r.lapses++;r.ease=Math.max(1.3,r.ease-0.2);r.reps=0;r.ivl=0;r.due=Date.now()+60e3;queue.splice(Math.min(3,queue.length),0,c)}
   else{r.ease=Math.max(1.3,r.ease+(g===2?-0.15:g===4?0.15:0));r.reps++;r.ivl=iv;r.due=dayStart()+iv*864e5+4*36e5}
   r.t=Date.now();S.srs[k]=r;save();next()}
-function next(){cur=queue.shift()||null;shown=false;lastRes=null;renderStudy()}
+let toneOpen=false;
+function next(){cur=queue.shift()||null;shown=false;lastRes=null;toneOpen=false;renderStudy()}
 const ICON={spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
   slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 16c0-4 3.5-7 8-7s8 3 8 7z"/><path d="M19 13l2-1v-2M6 16l-1 3M16 16l1 3"/></svg>',
   mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'};
@@ -515,9 +519,11 @@ function renderStudy(){const el=document.getElementById('study');if(needWelcome(
   if(mode==='sprechen')front='<div class="prompt">'+esc(mean(c))+'</div>'+(shown?'<div class="big hz">'+colorHz(c.hz,c.tones)+'</div>':'');
   const back=(mode==='sprechen'&&!shown)?'':'<div class="py '+(shown?'':'hidden')+'">'+colorPy(c.py)+'</div><div class="de '+(shown&&mode!=='sprechen'?'':'hidden')+'">'+esc(mean(c))+'</div>';
   const audioBtns=(mode!=='sprechen'||shown)?'<button class="btn" id="bplay" aria-label="Listen">'+ICON.spk+'Play</button><button class="btn ghost" id="bslow" aria-label="Play slowly">'+ICON.slow+'Slow</button>':'';
-  const tone=(mode==='sprechen'||shown)?'<div class="tone"><div class="fig"><canvas id="cv"></canvas></div><div class="chips" id="chips"></div><p class="note" id="tnote">'+(lastRes?'':'Say the word. Dashed: the shape each tone should have. Grey: the original recording, if there is one.')+'</p><div class="row"><button class="btn" id="brec">'+ICON.mic+'Record</button></div><div id="fb"></div></div>':'';
+  const tone=(mode==='sprechen'||(shown&&toneOpen))?'<div class="tone"><div class="fig"><canvas id="cv"></canvas></div><div class="chips" id="chips"></div><p class="note" id="tnote">'+(lastRes?'':'Say the word. Dashed: the shape each tone should have. Grey: the original recording, if there is one.')+'</p><div class="row"><button class="btn" id="brec">'+ICON.mic+'Record</button></div><div id="fb"></div></div>':'';
+  const pract=(shown&&mode!=='sprechen'&&!toneOpen)?'<div class="row" style="margin-top:8px"><button class="btn ghost" id="bpract">'+ICON.mic+'Practise saying it</button></div>':'';
   const ctrl=shown?'<div class="grades">'+[[1,'Again'],[2,'Hard'],[3,'Good'],[4,'Easy']].map(([g,l])=>'<button class="g'+g+'" data-g="'+g+'">'+l+'<small>'+fmtI(ivlFor(c,g))+'</small></button>').join('')+'</div>':'<div class="row"><button class="btn pri" id="bshow" style="min-width:60%">Show answer</button></div>';
-  el.innerHTML='<div class="card">'+front+back+'<div class="row">'+audioBtns+'</div><p class="note" id="snote" role="status"></p>'+tone+'</div>'+ctrl;
+  el.innerHTML='<div class="card">'+front+back+'<div class="row">'+audioBtns+'</div><p class="note" id="snote" role="status"></p>'+pract+tone+'</div><div class="actions">'+ctrl+'</div>';
+  {const bp=el.querySelector('#bpract');if(bp)bp.onclick=()=>{toneOpen=true;renderStudy();const f=document.querySelector('.tone');if(f)f.scrollIntoView({block:'nearest'})}}
   const q=s=>el.querySelector(s);
   q('#bplay')&&(q('#bplay').onclick=()=>play(c,false));q('#bslow')&&(q('#bslow').onclick=()=>play(c,true));
   q('#bshow')&&(q('#bshow').onclick=()=>{shown=true;renderStudy();if(mode!=='lesen')play(c)});

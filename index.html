@@ -78,8 +78,8 @@ main.wrap{padding-top:22px;padding-bottom:60px}
 .btn.pri{background:var(--red);border-color:var(--red);color:#fff}
 .btn.ghost{background:transparent}
 .btn svg{width:20px;height:20px}
-.seg{display:flex;background:var(--soft);border-radius:16px;padding:4px;gap:4px}
-.seg button{flex:1;border:0;background:transparent;border-radius:12px;min-height:42px;font-weight:800;color:var(--mute)}
+.seg{display:flex;background:var(--soft);border-radius:16px;padding:4px;gap:4px;overflow-x:auto;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;padding:0 12px;white-space:nowrap;border:0;background:transparent;border-radius:12px;min-height:42px;font-weight:800;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin:14px 2px 10px}
 .meta b{color:var(--ink)}
@@ -98,6 +98,33 @@ main.wrap{padding-top:22px;padding-bottom:60px}
 .grades small{display:block;font-weight:600;color:var(--mute);font-size:13px}
 .grades .g1{border-color:var(--t1)}.grades .g4{border-color:var(--t3)}
 .empty{padding:34px 10px;color:var(--mute)}
+.sent{margin-top:14px;padding:12px 14px;background:var(--soft);border-radius:14px;text-align:left}
+.sent-hz{font-size:22px;line-height:1.4}.sent-py{font-size:15px;color:var(--mute);margin-top:2px}.sent-m{font-size:15px;margin-top:4px}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px;margin-top:6px}.btn.sm svg{width:16px;height:16px}
+.strokes{display:flex;gap:8px;justify-content:center;margin:14px 0 4px}
+.cell{position:relative;width:120px;height:120px;color:color-mix(in srgb,var(--red) 45%,transparent)}.cell .tzg{position:absolute;inset:0;width:100%;height:100%}.cell>div{position:relative}
+.mwq{font-size:clamp(30px,8vw,44px);line-height:1.3;margin:8px 0}.mwblank{display:inline-block;min-width:1.2em;border-bottom:3px solid var(--red);color:var(--red)}
+.mwopts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.mwo{border:2px solid var(--line);background:var(--card);border-radius:14px;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mwo .hz{font-size:30px;line-height:1.1}.mwo small{color:var(--mute);font-weight:700}.mwo.ok{border-color:var(--t3);background:color-mix(in srgb,var(--t3) 14%,var(--card))}.mwo.no{border-color:var(--t1)}
+#sheet{position:fixed;inset:0;z-index:50;background:#fff;color:#1d1620;overflow:auto}
+.sheetbar{position:sticky;top:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#f6f1ef;border-bottom:1px solid #ddd}.sheetbar b{flex:1 1 200px}
+.sheetpage{max-width:720px;margin:0 auto;padding:24px 20px 60px}
+.sh1{font:700 22px/1.2 Fredoka,Nunito,sans-serif;margin:0 0 14px}
+.wsw{padding:10px 0 14px;border-top:1px solid #ccc;break-inside:avoid}
+.wsh{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}.wbig{font-size:30px}.wpy{color:#555;font-size:15px}.wm{font-size:15px}
+.order{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}.oc{width:30px;height:30px;border:1px solid #ddd}.oc svg{width:100%;height:100%}
+.prow{display:flex;flex-wrap:wrap;gap:0;margin:4px 0}.wc{position:relative;width:56px;height:56px;color:#e2a39d;margin:0 -1px -1px 0}.wc .tzg{position:absolute;inset:0;width:100%;height:100%}.wc svg.trace{position:absolute;inset:6px;width:44px;height:44px}
+.wss{margin-top:8px}.wss .hz{font-size:20px}
+body.sheet-open{overflow:hidden}
+@media print{@page{margin:12mm}body.sheet-open>*:not(#sheet){display:none!important}#sheet{position:static;overflow:visible}.sheetbar{display:none}.sheetpage{padding:0;max-width:none}body.sheet-open{overflow:visible}}
+@media(max-width:600px){.cell{width:96px;height:96px}.mwopts{grid-template-columns:repeat(2,minmax(0,1fr))}.wc{width:46px;height:46px}.wc svg.trace{inset:5px;width:36px;height:36px}}
+
+.tlegend{margin-top:12px;font-size:13px;color:var(--mute);text-align:left}.tlegend summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:6px;justify-content:center;list-style:none}.tlegend summary span{font-weight:800;font-size:15px}.tlegend p{margin:6px 0 0;line-height:1.5}
+body.nocolor .hz span,body.nocolor .py span,body.nocolor .wl span{color:inherit}
+.pill{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:800;margin:0 0 10px}.pill b{color:var(--red)}
+.warnbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:color-mix(in srgb,var(--gold) 28%,var(--bg));border:2px solid var(--gold);border-radius:16px;padding:10px 14px;margin:12px 0 0;font-size:15px}.warnbar p{margin:0;flex:1 1 220px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:700;margin:14px 0 2px;min-height:44px}.chk input{width:22px;height:22px}
 .welcome{text-align:left}.welcome h2{font:700 28px/1.15 Fredoka,Nunito,sans-serif;margin:0 0 8px}
 .choice{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;margin:10px 0;min-height:60px}
 .choice:hover,.choice:focus-visible{border-color:var(--red)}.choice b{display:block;font-size:18px}.choice span{color:var(--mute);font-size:15px}
@@ -120,9 +147,13 @@ main.wrap{padding-top:22px;padding-bottom:60px}
     <button data-m="lesen" aria-pressed="true">Read</button>
     <button data-m="hoeren" aria-pressed="false">Listen</button>
     <button data-m="sprechen" aria-pressed="false">Speak</button>
+    <button data-m="schreiben" aria-pressed="false">Write</button>
+    <button data-m="mw" aria-pressed="false">Measure words</button>
   </div>
   <div id="acctnudge"></div>
+  <div id="soundwarn"></div>
   <div class="meta"><span id="qinfo"></span><span id="linfo"></span></div>
+  <div id="tricky"></div>
   <div id="study"></div>
 </section>
 
@@ -273,6 +304,8 @@ One word per line, no numbering, no heading, nothing else.</pre>
       <div><label class="f" for="sgoal">Daily goal (cards, for your streak)</label><input type="number" id="sgoal" min="1" max="500"></div>
       <div><label class="f" for="srate">Speech speed</label><input type="range" id="srate" min="0.5" max="1.2" step="0.05" style="width:100%;min-height:44px"></div>
     </div>
+    <label class="chk" for="scol"><input type="checkbox" id="scol"> Colour characters and pinyin by tone</label>
+    <p class="note">Red = 1st tone, orange = 2nd, green = 3rd, blue = 4th, grey = neutral.</p>
     <label class="f" for="slang">Meanings in</label>
     <select id="slang"><option value="en">English</option><option value="de">Deutsch</option></select>
     <label class="f" for="svoice">Chinese voice</label>
@@ -478,7 +511,7 @@ const refCache={};
 let queue=[],cur=null,shown=false,lastRes=null,mode='lesen';
 const activeCards=()=>Object.values(S.cards).filter(c=>S.books[c.book]&&S.books[c.book].lessons[c.lesson]&&S.books[c.book].lessons[c.lesson].on);
 const key=c=>c.id+'#'+mode;
-function buildQueue(){cram=false;if(S.day.d!==today())S.day={d:today(),n:0};const now=Date.now(),act=activeCards();
+function buildQueue(){cram=false;cramName='';if(S.day.d!==today())S.day={d:today(),n:0};const now=Date.now(),act=activeCards();
   const due=act.filter(c=>S.srs[key(c)]&&S.srs[key(c)].due<=now).sort((a,b)=>S.srs[key(a)].due-S.srs[key(b)].due);
   const fresh=act.filter(c=>!S.srs[key(c)]).sort((a,b)=>a.book.localeCompare(b.book)||a.lesson-b.lesson).slice(0,Math.max(0,S.set.newPerDay-logAt(today()).n));
   queue=[...due,...fresh];return {due:due.length,fresh:fresh.length,act:act.length}}
@@ -507,22 +540,36 @@ function renderWelcome(el){const c=CLS&&CLS[0];
   document.getElementById('qinfo').textContent='';document.getElementById('linfo').textContent='';
   const wc=document.getElementById('wclass');if(wc)wc.onclick=()=>{S.set.welcomed=true;S.set.cls=c.id;touch();applyClass();save();buildQueue();next();renderChip()};
   document.getElementById('wself').onclick=()=>{S.set.welcomed=true;save();location.hash='#book'}}
-function renderStudy(){const el=document.getElementById('study');if(needWelcome()){renderWelcome(el);return}const info=buildQueueInfo();
+function legend(){if(S.set.noColor)return '';return '<details class="tlegend"><summary><span class="t1">1</span><span class="t2">2</span><span class="t3">3</span><span class="t4">4</span><span class="t5">·</span> Why are the characters coloured?</summary><p>Each colour is a tone, so you see the tone as well as hear it: <b class="t1">red</b> 1st tone (mā, high and level), <b class="t2">orange</b> 2nd (má, rising), <b class="t3">green</b> 3rd (mǎ, low, dipping), <b class="t4">blue</b> 4th (mà, falling), <b class="t5">grey</b> neutral (ma). You can switch the colours off in Settings.</p></details>'}
+function trickyCards(){return activeCards().filter(c=>['lesen','hoeren','sprechen','schreiben'].some(m=>{const r=S.srs[c.id+'#'+m];return r&&(r.lapses>=2||(r.lapses>=1&&r.ease<2.1))}))}
+function renderTricky(){const el=document.getElementById('tricky');if(!el)return;const t=trickyCards();
+  el.innerHTML=t.length&&!cram?'<button class="pill" id="btricky">Practise tricky words <b>'+t.length+'</b></button>':(cram&&cramName?'<p class="note" style="margin:0 2px 8px">Extra practice: '+esc(cramName)+' – does not change when cards are due.</p>':'');
+  const b=document.getElementById('btricky');if(b)b.onclick=()=>{cram=true;cramName='tricky words';queue=trickyCards().sort(()=>Math.random()-0.5);next()}}
+let cramName='';
+async function soundCheckBanner(){const el=document.getElementById('soundwarn');if(!el||S.set.noSoundWarn)return;
+  let msg='';if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)msg='This browser cannot play the Chinese voice.';
+  else{const all=await getVoicesSoon();if(all.length&&!all.some(v=>/^(zh|cmn)/i.test(v.lang)))msg='No Chinese voice is installed on this device, so words will not be read aloud.'}
+  if(!msg){el.innerHTML='';return}
+  el.innerHTML='<div class="warnbar" role="status"><p><b>Sound will not work here.</b> '+msg+'</p><a class="btn" href="#settings" id="wfix" style="text-decoration:none">How to fix</a><button class="btn ghost" id="wclose" aria-label="Hide this warning">Hide</button></div>';
+  document.getElementById('wfix').onclick=()=>setTimeout(()=>{const d=document.getElementById('diag');if(d)d.scrollIntoView({block:'start'})},80);
+  document.getElementById('wclose').onclick=()=>{S.set.noSoundWarn=true;save();el.innerHTML=''}}
+function renderStudy(){const el=document.getElementById('study');if(needWelcome()){renderWelcome(el);return}if(mode==='mw'){renderMW(el);return}const info=buildQueueInfo();renderTricky();
   const sk=streaks();document.getElementById('qinfo').innerHTML='<b>'+(queue.length+(cur?1:0))+'</b> left today'+(sk.cur?' · <span class="flame">'+FLAME+'<b>'+sk.cur+'</b></span>':'');
   document.getElementById('linfo').textContent=info;
   if(!cur){el.innerHTML='<div class="card empty"><h2>'+(activeCards().length?'Done for today!':'No lesson switched on yet')+'</h2><p>'+(activeCards().length?'All due cards in this mode are done. Try another mode, or switch on the next lesson in the book.':'Switch on a lesson under “Book”, or import a deck.')+'</p><div class="row">'+(activeCards().length?'<button class="btn pri" id="bcram">Practise 20 more</button>':'')+'<a class="btn'+(activeCards().length?'':' pri')+'" href="#book" style="text-decoration:none">Go to book</a></div>'+(activeCards().length?'<p class="note">Extra practice counts toward your daily goal and does not change when cards are due.</p>':'')+'</div>';
-    const bc=document.getElementById('bcram');if(bc)bc.onclick=()=>{cram=true;queue=activeCards().sort(()=>Math.random()-0.5).slice(0,20);next()};return}
-  const c=cur,exp=sandhi(c.hz,c.tones);
+    const bc=document.getElementById('bcram');if(bc)bc.onclick=()=>{cram=true;cramName='20 random words';queue=activeCards().sort(()=>Math.random()-0.5).slice(0,20);next()};return}
+  const c=cur,exp=sandhi(c.hz,c.tones),W=mode==='schreiben';
   let front='';
+  if(W)front='<div class="prompt">'+esc(mean(c))+'</div><div class="py">'+colorPy(c.py)+'</div>'+(shown?'<div class="strokes" id="strokes" aria-label="Stroke order"></div>':'<p class="note">Write it by hand on paper, then check the strokes.</p>');
   if(mode==='lesen')front='<div class="big hz">'+colorHz(c.hz,c.tones)+'</div>';
   if(mode==='hoeren')front='<div class="prompt">What do you hear?</div>'+(shown?'<div class="big hz">'+colorHz(c.hz,c.tones)+'</div>':'');
   if(mode==='sprechen')front='<div class="prompt">'+esc(mean(c))+'</div>'+(shown?'<div class="big hz">'+colorHz(c.hz,c.tones)+'</div>':'');
-  const back=(mode==='sprechen'&&!shown)?'':'<div class="py '+(shown?'':'hidden')+'">'+colorPy(c.py)+'</div><div class="de '+(shown&&mode!=='sprechen'?'':'hidden')+'">'+esc(mean(c))+'</div>';
+  const back=W?'':(mode==='sprechen'&&!shown)?'':'<div class="py '+(shown?'':'hidden')+'">'+colorPy(c.py)+'</div><div class="de '+(shown&&mode!=='sprechen'?'':'hidden')+'">'+esc(mean(c))+'</div>';
   const audioBtns=(mode!=='sprechen'||shown)?'<button class="btn" id="bplay" aria-label="Listen">'+ICON.spk+'Play</button><button class="btn ghost" id="bslow" aria-label="Play slowly">'+ICON.slow+'Slow</button>':'';
-  const tone=(mode==='sprechen'||(shown&&toneOpen))?'<div class="tone"><div class="fig"><canvas id="cv"></canvas></div><div class="chips" id="chips"></div><p class="note" id="tnote">'+(lastRes?'':'Say the word. Dashed: the shape each tone should have. Grey: the original recording, if there is one.')+'</p><div class="row"><button class="btn" id="brec">'+ICON.mic+'Record</button></div><div id="fb"></div></div>':'';
-  const pract=(shown&&mode!=='sprechen'&&!toneOpen)?'<div class="row" style="margin-top:8px"><button class="btn ghost" id="bpract">'+ICON.mic+'Practise saying it</button></div>':'';
+  const tone=(!W&&(mode==='sprechen'||(shown&&toneOpen)))?'<div class="tone"><div class="fig"><canvas id="cv"></canvas></div><div class="chips" id="chips"></div><p class="note" id="tnote">'+(lastRes?'':'Say the word. Dashed: the shape each tone should have. Grey: the original recording, if there is one.')+'</p><div class="row"><button class="btn" id="brec">'+ICON.mic+'Record</button></div><div id="fb"></div></div>':'';
+  const pract=(shown&&!W&&mode!=='sprechen'&&!toneOpen)?'<div class="row" style="margin-top:8px"><button class="btn ghost" id="bpract">'+ICON.mic+'Practise saying it</button></div>':'';
   const ctrl=shown?'<div class="grades">'+[[1,'Again'],[2,'Hard'],[3,'Good'],[4,'Easy']].map(([g,l])=>'<button class="g'+g+'" data-g="'+g+'">'+l+'<small>'+fmtI(ivlFor(c,g))+'</small></button>').join('')+'</div>':'<div class="row"><button class="btn pri" id="bshow" style="min-width:60%">Show answer</button></div>';
-  el.innerHTML='<div class="card">'+front+back+'<div class="row">'+audioBtns+'</div><p class="note" id="snote" role="status"></p>'+pract+tone+'</div><div class="actions">'+ctrl+'</div>';
+  el.innerHTML='<div class="card">'+front+back+'<div class="row">'+audioBtns+(W&&shown?'<button class="btn ghost" id="breplay">Replay strokes</button>':'')+'</div><p class="note" id="snote" role="status"></p>'+(shown?sentHtml(c):'')+pract+tone+legend()+'</div><div class="actions">'+ctrl+'</div>';
   {const bp=el.querySelector('#bpract');if(bp)bp.onclick=()=>{toneOpen=true;renderStudy();const f=document.querySelector('.tone');if(f)f.scrollIntoView({block:'nearest'})}}
   const q=s=>el.querySelector(s);
   q('#bplay')&&(q('#bplay').onclick=()=>play(c,false));q('#bslow')&&(q('#bslow').onclick=()=>play(c,true));
@@ -530,6 +577,8 @@ function renderStudy(){const el=document.getElementById('study');if(needWelcome(
   el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>grade(+b.dataset.g));
   if(q('#brec'))setupRec(c,exp);
   if(mode==='hoeren'&&!shown)setTimeout(()=>play(c),150);
+  el.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say,false));
+  if(W&&shown){drawStrokes(c.hz);const rp=q('#breplay');if(rp)rp.onclick=()=>drawStrokes(c.hz)}
   if(q('#cv'))showResult(c,exp)}
 function buildQueueInfo(){const a=activeCards();const l=new Set(a.map(c=>c.book+c.lesson)).size;return a.length+' words from '+l+' lesson'+(l===1?'':'s')}
 async function showResult(c,exp){const cv=document.getElementById('cv');let ref=null;
@@ -572,8 +621,9 @@ function renderBooks(){const el=document.getElementById('books'),names=Object.ke
     return '<div class="book"><div class="bookhead"><div><h2>'+esc(bn)+'</h2><p>'+cards.length+(cards.length===1?' word':' words')+' · '+on+' of '+ls.length+' lessons on</p></div><div class="row" style="margin:0"><button class="btn" data-all="'+esc(bn)+'" data-v="1">All on</button><button class="btn ghost" data-all="'+esc(bn)+'" data-v="0">All off</button></div></div>'+
     ls.map(l=>{const cs=cards.filter(c=>c.lesson===l),known=cs.filter(c=>{const r=S.srs[c.id+'#lesen'];return r&&r.ivl>=3}).length,pct=cs.length?Math.round(known/cs.length*100):0,id='sw-'+btoa(unescape(encodeURIComponent(bn))).replace(/\W/g,'')+'-'+l;
       return '<div class="lesson"><div class="lrow"><label class="lname" for="'+id+'">'+(l===0?'Warm-up (classroom phrases)':'Lesson '+l)+'<small>'+cs.length+(cs.length===1?' word':' words')+' · '+pct+'% known</small><div class="bar"><i style="width:'+pct+'%"></i></div></label><span class="sw"><input type="checkbox" role="switch" id="'+id+'" data-b="'+esc(bn)+'" data-l="'+l+'"'+(B.lessons[l].on?' checked':'')+(locked(bn,l)?' disabled title="Switched on by your class"':'')+'><span></span></span></div>'+
-      '<details class="words"><summary>Show words</summary><div class="wl">'+cs.map(c=>'<span class="hz">'+colorHz(c.hz,c.tones)+'</span><span>'+colorPy(c.py)+'</span><span>'+esc(mean(c))+'</span>').join('')+'</div></details></div>'}).join('')+'</div>'}).join('');
+      '<details class="words"><summary>Show words</summary><div class="wl">'+cs.map(c=>'<span class="hz">'+colorHz(c.hz,c.tones)+'</span><span>'+colorPy(c.py)+'</span><span>'+esc(mean(c))+'</span>').join('')+'</div></details><button class="linkbtn" data-wsb="'+esc(bn)+'" data-wsl="'+l+'">Print writing worksheet</button></div>'}).join('')+'</div>'}).join('');
   {const cw=el.querySelector('#clsw');if(cw)cw.onchange=()=>{S.set.cls=cw.checked?CLS[0].id:'';touch();applyClass();save();renderBooks()}}
+  el.querySelectorAll('[data-wsb]').forEach(b=>b.onclick=()=>openSheet(b.dataset.wsb,+b.dataset.wsl));
   el.querySelectorAll('input[data-l]').forEach(i=>i.onchange=()=>{S.books[i.dataset.b].lessons[i.dataset.l].on=i.checked;touch();save();renderBooks()});
   el.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const B=S.books[b.dataset.all];for(const l in B.lessons)B.lessons[l].on=b.dataset.v==='1';applyClass();touch();save();renderBooks()})}
 
@@ -641,6 +691,7 @@ sn.onchange=()=>{S.set.newPerDay=Math.max(0,+sn.value||0);touch();save()};
 document.getElementById('sgoal').onchange=e=>{S.set.goal=Math.max(1,+e.target.value||30);touch();save()};sr.oninput=()=>{S.set.rate=+sr.value;touch();save()};
 document.getElementById('svoice').onchange=e=>{S.set.voice=e.target.value;save()};
 document.getElementById('slang').onchange=e=>{S.set.lang=e.target.value;touch();save()};
+document.getElementById('scol').onchange=e=>{S.set.noColor=!e.target.checked;touch();save();document.body.classList.toggle('nocolor',!!S.set.noColor)};
 const bs=t=>document.getElementById('bstatus').textContent=t;
 document.getElementById('bcopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));bs('Copied. Paste the text somewhere safe.')}catch(e){document.getElementById('brest').value=JSON.stringify(S);bs('Copying failed – the text is in the box below, select and copy it.')}};
 document.getElementById('bload').onclick=()=>{try{const o=JSON.parse(document.getElementById('brest').value);if(!o.cards||!o.books)throw 0;S=Object.assign(S,o);save();bs('Restored.');route()}catch(e){bs('That does not look like a backup.')}};
@@ -649,6 +700,68 @@ let resetArm=false;document.getElementById('breset').onclick=async e=>{if(!reset
 
 
 
+
+/* ---------- Sentences, writing, measure words ---------- */
+let SENT={},MWQ=[],mwState=null;
+const BOOK1='Boya Elementary I';
+const MWPY={'个':'gè','口':'kǒu','条':'tiáo','瓶':'píng','盒':'hé','节':'jié','件':'jiàn','辆':'liàng','块':'kuài'};
+const MWL={'个':4,'口':10,'条':10,'瓶':9,'盒':9,'节':12,'件':14,'辆':14,'块':9};
+async function loadExtras(){try{const a=await fetch('sentences.json').then(r=>r.json());SENT={};a.forEach(x=>(SENT[x.k]=SENT[x.k]||[]).push(x))}catch(e){}
+  try{MWQ=await fetch('measure.json').then(r=>r.json())}catch(e){}}
+function sentsOf(c){return c.book===BOOK1?(SENT[c.lesson+'|'+c.hz]||[]):[]}
+function sentHtml(c){const ss=sentsOf(c);if(!ss.length)return '';return ss.map(x=>'<div class="sent"><div class="sent-hz hz">'+colorHz(x.hz,x.t)+'</div><div class="sent-py">'+esc(x.py)+'</div><div class="sent-m">'+esc(S.set.lang==='de'?x.de:x.en)+'</div><button class="btn ghost sm" data-say="'+esc(x.hz)+'">'+ICON.spk+'Sentence</button></div>').join('')}
+let HW=null;function hanziWriter(){return HW||(HW=loadScript('https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js').then(()=>window.HanziWriter))}
+const TZG='<svg class="tzg" viewBox="0 0 100 100" aria-hidden="true"><rect x="1" y="1" width="98" height="98" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M50 0V100M0 50H100M0 0L100 100M100 0L0 100" stroke="currentColor" stroke-width="0.8" stroke-dasharray="3 3"/></svg>';
+let strokeRun=0;
+async function drawStrokes(hz){const box=document.getElementById('strokes');if(!box)return;const run=++strokeRun;const chars=[...hz].filter(ch=>/[㐀-鿿]/.test(ch));
+  box.innerHTML=chars.map((ch,i)=>'<div class="cell">'+TZG+'<div id="hw'+i+'"></div></div>').join('');
+  let H;try{H=await hanziWriter()}catch(e){box.innerHTML='<p class="note">Stroke order needs an internet connection.</p>';return}
+  const size=Math.min(128,Math.floor((box.clientWidth-8*(chars.length-1))/chars.length));
+  box.querySelectorAll('.cell').forEach(c=>{c.style.width=size+'px';c.style.height=size+'px'});
+  const ink=getComputedStyle(document.body).color;
+  const ws=chars.map((ch,i)=>H.create('hw'+i,ch,{width:size,height:size,padding:6,showCharacter:false,showOutline:true,strokeColor:ink,outlineColor:'rgba(128,128,128,.25)',strokeAnimationSpeed:1.3,delayBetweenStrokes:150,onLoadCharDataError:()=>{}}));
+  for(const w of ws){if(run!==strokeRun)return;await new Promise(r=>{try{w.animateCharacter({onComplete:r})}catch(e){r()}})}}
+/* worksheet */
+async function openSheet(book,lesson){const cs=Object.values(S.cards).filter(c=>c.book===book&&c.lesson===lesson);
+  let ov=document.getElementById('sheet');if(!ov){ov=document.createElement('div');ov.id='sheet';document.body.appendChild(ov)}
+  ov.innerHTML='<div class="sheetbar"><b>Worksheet: '+esc(book)+', '+(lesson===0?'warm-up':'lesson '+lesson)+'</b><label class="chk" style="margin:0"><input type="checkbox" id="wsent" checked> Example sentences</label><button class="btn pri" id="wprint">Print / save as PDF</button><button class="btn ghost" id="wclose">Close</button></div><div class="sheetpage" id="sheetpage"><p class="note">Loading stroke order …</p></div>';
+  document.body.classList.add('sheet-open');
+  document.getElementById('wclose').onclick=()=>{document.body.classList.remove('sheet-open');ov.remove()};
+  document.getElementById('wprint').onclick=()=>{try{window.print()}catch(e){}};
+  let H=null;try{H=await hanziWriter()}catch(e){}
+  const data={};const chars=[...new Set(cs.flatMap(c=>[...c.hz].filter(ch=>/[㐀-鿿]/.test(ch))))];
+  await Promise.all(chars.map(ch=>H?H.loadCharacterData(ch).then(d=>{data[ch]=d}).catch(()=>{}):null));
+  const glyph=(ch,upto,cls)=>{const d=data[ch];if(!d)return '<span class="fallback hz">'+esc(ch)+'</span>';const n=upto==null?d.strokes.length:upto;
+    return '<svg viewBox="0 0 1024 1024" class="'+cls+'"><g transform="translate(0,900) scale(1,-1)">'+d.strokes.map((p,i)=>'<path d="'+p+'" fill="'+(i<n?(cls==='trace'?'#cfcfcf':(i===n-1&&upto!=null?'#d9362b':'#1d1620')):'#eeeeee')+'"/>').join('')+'</g></svg>'};
+  const cell=(inner)=>'<div class="wc">'+TZG+inner+'</div>';
+  const render=()=>{const withS=document.getElementById('wsent').checked;
+    let h='<h1 class="sh1">'+esc(book)+' · '+(lesson===0?'Warm-up':'Lesson '+lesson)+' · Writing practice</h1>';
+    cs.forEach(c=>{h+='<section class="wsw"><div class="wsh"><span class="hz wbig">'+esc(c.hz)+'</span><span class="wpy">'+esc(c.py)+'</span><span class="wm">'+esc(mean(c))+'</span></div>';
+      [...c.hz].filter(ch=>/[㐀-鿿]/.test(ch)).forEach(ch=>{const d=data[ch];const n=d?d.strokes.length:0;
+        h+='<div class="order">'+(d?Array.from({length:n},(_,i)=>'<div class="oc">'+glyph(ch,i+1,'step')+'</div>').join(''):'')+'</div>';
+        h+='<div class="prow">'+cell(glyph(ch,null,'trace'))+cell(glyph(ch,null,'trace'))+cell(glyph(ch,null,'trace'))+Array.from({length:7},()=>cell('')).join('')+'</div>'});
+      if(withS)sentsOf(c).forEach(x=>{const n=[...x.hz].filter(ch=>/[㐀-鿿]/.test(ch)).length;h+='<div class="wss"><div class="hz">'+esc(x.hz)+'</div><div class="wpy">'+esc(x.py)+'</div><div class="prow">'+Array.from({length:Math.min(n,10)},()=>cell('')).join('')+'</div></div>'});
+      h+='</section>'});
+    document.getElementById('sheetpage').innerHTML=h};
+  render();document.getElementById('wsent').onchange=render}
+/* measure words */
+function maxLesson(){const B=S.books[BOOK1];if(!B)return 0;let m=0;for(const l in B.lessons)if(B.lessons[l].on)m=Math.max(m,+l);return m}
+function newMW(){const L=maxLesson(),pool=MWQ.filter(x=>+x.k.split('|')[0]<=L);if(!pool.length)return null;
+  const q=pool[Math.floor(Math.random()*pool.length)],mw=q.k.split('|')[1];
+  const others=Object.keys(MWL).filter(m=>MWL[m]<=L&&m!==mw).sort(()=>Math.random()-0.5).slice(0,3);
+  return {q,mw,opts:[mw,...others].sort(()=>Math.random()-0.5),picked:null}}
+function renderMW(el){document.getElementById('qinfo').textContent='';document.getElementById('linfo').textContent='Measure words quiz';
+  if(!mwState||!mwState.cur)mwState={cur:newMW(),n:0,ok:0};const st=mwState,q=st.cur;
+  if(!q){el.innerHTML='<div class="card empty"><h2>No measure words yet</h2><p>Measure words start in lesson 4. Switch on more lessons in the Book tab.</p></div>';return}
+  const done=q.picked!=null,right=q.picked===q.mw,i=[...q.q.hz].indexOf(q.mw);
+  const blank=[...q.q.hz].map((ch,k)=>k===i?'<span class="mwblank">'+(done?esc(ch):'？')+'</span>':esc(ch)).join('');
+  el.innerHTML='<div class="card"><p class="note" style="margin-top:0">Which measure word fits?</p><div class="mwq hz">'+(done?colorHz(q.q.hz,q.q.t):blank)+'</div>'+(done?'<div class="sent-py">'+esc(q.q.py)+'</div>':'')+'<div class="sent-m">'+esc(S.set.lang==='de'?q.q.de:q.q.en)+'</div>'+
+    '<div class="mwopts">'+q.opts.map(m=>'<button class="mwo'+(done?(m===q.mw?' ok':m===q.picked?' no':''):'')+'" data-mw="'+esc(m)+'"'+(done?' disabled':'')+'><span class="hz">'+esc(m)+'</span><small>'+MWPY[m]+'</small></button>').join('')+'</div>'+
+    (done?'<p class="note">'+(right?'Right!':'Not quite – it is '+esc(q.mw)+' ('+MWPY[q.mw]+').')+'</p><div class="row"><button class="btn ghost sm" data-say="'+esc(q.q.hz)+'">'+ICON.spk+'Sentence</button></div>':'')+
+    '<p class="note">This round: '+st.ok+' of '+st.n+' right</p></div><div class="actions">'+(done?'<div class="row"><button class="btn pri" id="mwnext" style="min-width:60%">Next</button></div>':'')+'</div>';
+  el.querySelectorAll('[data-mw]').forEach(b=>b.onclick=()=>{q.picked=b.dataset.mw;st.n++;const L=dayLog();L.r++;if(q.picked===q.mw){st.ok++;L.c++}save();renderMW(el);speak(q.q.hz,false)});
+  el.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say,false));
+  const nx=document.getElementById('mwnext');if(nx)nx.onclick=()=>{st.cur=newMW();renderMW(el)}}
 /* ---------- Stats & streak ---------- */
 const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg>';
 const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
@@ -660,7 +773,7 @@ function streaks(){const goal=S.set.goal||30,met=d=>logAt(dkey(d)).r>=goal;
   let best=0,run=0,prev=null;for(const k of keys){if(!met(k))continue;run=prev&&Math.round((k-prev)/864e5)===1?run+1:1;prev=k;best=Math.max(best,run)}
   return {cur,best:Math.max(best,cur),todayMet,goal}}
 function renderStats(){const el=document.getElementById('statsbox'),sk=streaks(),L=logAt(today());
-  const all=Object.values(S.cards),act=activeCards(),modes=['lesen','hoeren','sprechen'];
+  const all=Object.values(S.cards),act=activeCards(),modes=['lesen','hoeren','sprechen','schreiben'];
   const st=c=>{let best=0;modes.forEach(m=>{const r=S.srs[c.id+'#'+m];if(r)best=Math.max(best,r.ivl||0.5)});return best};
   const seen=all.filter(c=>st(c)>0).length,known=all.filter(c=>st(c)>=3).length,master=all.filter(c=>st(c)>=21).length;
   const now=Date.now(),eod=dayStart()+864e5,due1=Object.values(S.srs).filter(r=>r.due<eod+864e5&&r.due>=eod).length,due7=Object.values(S.srs).filter(r=>r.due<eod+7*864e5).length;
@@ -754,7 +867,7 @@ const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 function devId(){if(!S.dev)S.dev=Math.random().toString(36).slice(2,10);return S.dev}
 function payload(){const lessons={};for(const b in S.books){lessons[b]={};for(const l in S.books[b].lessons)lessons[b][l]=!!S.books[b].lessons[l].on}
   const logs=Object.assign({},S.rlogs||{});logs[devId()]=S.log||{};
-  const st={newPerDay:S.set.newPerDay,rate:S.set.rate,lang:S.set.lang,goal:S.set.goal,gv:S.set.gv,cls:S.set.cls||''};
+  const st={newPerDay:S.set.newPerDay,rate:S.set.rate,lang:S.set.lang,goal:S.set.goal,gv:S.set.gv,cls:S.set.cls||'',noColor:!!S.set.noColor};
   return {v:1,srs:S.srs,logs,set:st,lessons,custom:Object.values(S.cards).filter(c=>!c.pre&&c.book!=='Demo'),ts:S.lts||0}}
 function merge(r){if(!r||typeof r!=='object')return;
   for(const k in r.srs||{}){const a=S.srs[k],b=r.srs[k];if(!b)continue;if(!a||(b.t||0)>(a.t||0)||(!a.t&&!b.t&&(b.reps||0)>(a.reps||0)))S.srs[k]=b}
@@ -817,14 +930,14 @@ document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{mode=b.datase
 function route(){let v=(location.hash||'#learn').slice(1);if(/access_token|error_description|type=recovery/.test(v))v='learn';const toAcct=v==='account';if(toAcct)v='settings';const ok=['learn','book','stats','import','settings'].includes(v)?v:'learn';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
   document.querySelectorAll('#nav a').forEach(a=>{if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(ok==='learn'){buildQueue();next()}if(ok==='book')renderBooks();if(ok==='stats')renderStats();if(ok==='settings'){runChecks();document.getElementById('slang').value=S.set.lang||'en';sn.value=S.set.newPerDay;document.getElementById('sgoal').value=S.set.goal||30;sr.value=S.set.rate;loadVoices();renderAcct();if(toAcct)setTimeout(()=>document.getElementById('set-account').scrollIntoView({block:'start'}),50)}}
+  if(ok==='learn'){buildQueue();next();soundCheckBanner()}if(ok==='book')renderBooks();if(ok==='stats')renderStats();if(ok==='settings'){document.getElementById('scol').checked=!S.set.noColor;runChecks();document.getElementById('slang').value=S.set.lang||'en';sn.value=S.set.newPerDay;document.getElementById('sgoal').value=S.set.goal||30;sr.value=S.set.rate;loadVoices();renderAcct();if(toAcct)setTimeout(()=>document.getElementById('set-account').scrollIntoView({block:'start'}),50)}}
 addEventListener('hashchange',route);
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(cur&&document.getElementById('cv'))showResult(cur,sandhi(cur.hz,cur.tones))},150)});
 async function preload(){const BN='Boya Elementary I';if(S.books[BN]&&S.books[BN].v===5)return;try{const d=await fetch('boya.json').then(r=>r.json());
     for(const id in S.cards)if(S.cards[id].book==='Demo')delete S.cards[id];delete S.books['Demo'];
     const old=S.books[BN];d.forEach(w=>{const id=addCard(BN,w.l,w.hz,w.py,w.de,w.a?'audio/'+w.a:null,w.t,w.en);S.cards[id].pre=1});S.books[BN].v=5;if(!old){S.books[BN].lessons[0].on=true;S.books[BN].lessons[1].on=true}save()}catch(e){if(!Object.keys(S.cards).length){seedDemo();save()}}}
 (async()=>{await openDB();const s=await dbGet('kv','state');if(s&&s.cards)S=Object.assign(S,s,{set:Object.assign(S.set,s.set||{}),log:s.log||{}});if(S.set.gv!==2){if(!S.set.goal||S.set.goal===10)S.set.goal=30;S.set.gv=2}await preload();
-  mode=S.set.mode||'lesen';document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));loadVoices();route();initAccounts();loadClasses()})();
+  mode=S.set.mode||'lesen';document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));document.body.classList.toggle('nocolor',!!S.set.noColor);loadVoices();route();initAccounts();loadClasses();loadExtras().then(()=>{if((location.hash||'#learn')==='#learn'&&cur&&shown)renderStudy()})})();
 }
 </script>
 </body>

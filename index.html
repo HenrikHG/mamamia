@@ -708,7 +708,8 @@ const MWPY={'个':'gè','口':'kǒu','条':'tiáo','瓶':'píng','盒':'hé','�
 const MWL={'个':4,'口':10,'条':10,'瓶':9,'盒':9,'节':12,'件':14,'辆':14,'块':9};
 async function loadExtras(){try{const a=await fetch('sentences.json').then(r=>r.json());SENT={};a.forEach(x=>(SENT[x.k]=SENT[x.k]||[]).push(x))}catch(e){}
   try{MWQ=await fetch('measure.json').then(r=>r.json())}catch(e){}}
-function sentsOf(c){return c.book===BOOK1?(SENT[c.lesson+'|'+c.hz]||[]):[]}
+function sentsOf(c){if(c.book!==BOOK1)return [];const own=SENT[c.lesson+'|'+c.hz];if(own&&own.length)return own;
+  const L=Math.max(c.lesson,maxLesson());for(const k in SENT){if(+k.split('|')[0]>L)continue;const x=SENT[k].find(x=>x.hz.includes(c.hz));if(x)return [x]}return []}
 function sentHtml(c){const ss=sentsOf(c);if(!ss.length)return '';return ss.map(x=>'<div class="sent"><div class="sent-hz hz">'+colorHz(x.hz,x.t)+'</div><div class="sent-py">'+esc(x.py)+'</div><div class="sent-m">'+esc(S.set.lang==='de'?x.de:x.en)+'</div><button class="btn ghost sm" data-say="'+esc(x.hz)+'">'+ICON.spk+'Sentence</button></div>').join('')}
 let HW=null;function hanziWriter(){return HW||(HW=loadScript('https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js').then(()=>window.HanziWriter))}
 const TZG='<svg class="tzg" viewBox="0 0 100 100" aria-hidden="true"><rect x="1" y="1" width="98" height="98" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M50 0V100M0 50H100M0 0L100 100M100 0L0 100" stroke="currentColor" stroke-width="0.8" stroke-dasharray="3 3"/></svg>';

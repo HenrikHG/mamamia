@@ -747,7 +747,7 @@ async function openSheet(book,lesson){const cs=Object.values(S.cards).filter(c=>
       [...c.hz].filter(ch=>/[㐀-鿿]/.test(ch)).forEach(ch=>{const d=data[ch];const n=d?d.strokes.length:0;
         h+='<div class="order">'+(d?Array.from({length:n},(_,i)=>'<div class="oc">'+glyph(ch,i+1,'step')+'</div>').join(''):'')+'</div>';
         h+='<div class="prow">'+cell(glyph(ch,null,'trace'))+cell(glyph(ch,null,'trace'))+cell(glyph(ch,null,'trace'))+Array.from({length:7},()=>cell('')).join('')+'</div>'});
-      if(withS)sentsOf(c).forEach(x=>{const n=[...x.hz].filter(ch=>/[㐀-鿿]/.test(ch)).length;h+='<div class="wss"><div class="hz">'+esc(x.hz)+'</div><div class="wpy">'+esc(x.py)+'</div><div class="prow">'+Array.from({length:Math.min(n,10)},()=>cell('')).join('')+'</div></div>'});
+      if(withS)sentsOf(c).forEach(x=>{const n=[...x.hz].filter(ch=>/[㐀-鿿]/.test(ch)).length;h+='<div class="wss"><div class="hz">'+esc(x.hz)+'</div><div class="wpy">'+esc(x.py)+'</div><div class="prow">'+Array.from({length:n},()=>cell('')).join('')+'</div></div>'});
       h+='</section>'});
     document.getElementById('sheetpage').innerHTML=h};
   render();document.getElementById('wsent').onchange=render}

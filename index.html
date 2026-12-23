@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: https://lyyhvgplmgbigmihjoza.supabase.co; connect-src 'self' https://lyyhvgplmgbigmihjoza.supabase.co wss://lyyhvgplmgbigmihjoza.supabase.co https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Mǎ Mǎ Mia!</title>
 <meta name="claude:search" content="A Chinese vocabulary trainer with flashcards, spaced repetition, speech output and pitch-curve analysis of your own pronunciation. Textbook lessons are switched on and off with sliders, and Anki decks (.apkg) can be imported. Red header with a horse logo, colour-coded tones, large characters. Similar to Anki or Pleco flashcards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -120,6 +122,7 @@ body.sheet-open{overflow:hidden}
 @media print{@page{margin:12mm}body.sheet-open>*:not(#sheet){display:none!important}#sheet{position:static;overflow:visible}.sheetbar{display:none}.sheetpage{padding:0;max-width:none}body.sheet-open{overflow:visible}}
 @media(max-width:600px){.cell{width:96px;height:96px}.mwopts{grid-template-columns:repeat(2,minmax(0,1fr))}.wc{width:46px;height:46px}.wc svg.trace{inset:5px;width:36px;height:36px}}
 
+.alist{display:flex;flex-wrap:wrap;gap:8px}.alist .pill{margin:0}
 .tlegend{margin-top:12px;font-size:13px;color:var(--mute);text-align:left}.tlegend summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:6px;justify-content:center;list-style:none}.tlegend summary span{font-weight:800;font-size:15px}.tlegend p{margin:6px 0 0;line-height:1.5}
 body.nocolor .hz span,body.nocolor .py span,body.nocolor .wl span{color:inherit}
 .pill{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:800;margin:0 0 10px}.pill b{color:var(--red)}
@@ -616,20 +619,23 @@ function classPanel(){if(!CLS||!CLS.length)return '';const c=CLS[0],on=S.set.cls
    '<p class="note" style="padding:0 18px 12px;margin:0">'+(on?'Lessons up to '+(+c.lesson)+' are switched on for you, and new ones switch on automatically when the class moves on. You can still switch on later lessons yourself.':'Switch this on to follow your class: all lessons up to the current one are switched on automatically.')+'</p></div>'}
 function renderBooks(){const el=document.getElementById('books'),names=Object.keys(S.books).sort((a,b)=>(a.startsWith('Demo'))-(b.startsWith('Demo'))||a.localeCompare(b));
   if(!names.length){el.innerHTML='<div class="panel empty"><h2>No book yet</h2><p>Import a deck under “Import”.</p></div>';return}
-  el.innerHTML=classPanel()+names.map(bn=>{const B=S.books[bn],ls=Object.keys(B.lessons).map(Number).sort((a,b)=>a-b),cards=Object.values(S.cards).filter(c=>c.book===bn);
+  el.innerHTML=classPanel()+audioPanel()+names.map(bn=>{const B=S.books[bn],ls=Object.keys(B.lessons).map(Number).sort((a,b)=>a-b),cards=Object.values(S.cards).filter(c=>c.book===bn);
     const on=ls.filter(l=>B.lessons[l].on).length;
     return '<div class="book"><div class="bookhead"><div><h2>'+esc(bn)+'</h2><p>'+cards.length+(cards.length===1?' word':' words')+' · '+on+' of '+ls.length+' lessons on</p></div><div class="row" style="margin:0"><button class="btn" data-all="'+esc(bn)+'" data-v="1">All on</button><button class="btn ghost" data-all="'+esc(bn)+'" data-v="0">All off</button></div></div>'+
     ls.map(l=>{const cs=cards.filter(c=>c.lesson===l),known=cs.filter(c=>{const r=S.srs[c.id+'#lesen'];return r&&r.ivl>=3}).length,pct=cs.length?Math.round(known/cs.length*100):0,id='sw-'+btoa(unescape(encodeURIComponent(bn))).replace(/\W/g,'')+'-'+l;
       return '<div class="lesson"><div class="lrow"><label class="lname" for="'+id+'">'+(l===0?'Warm-up (classroom phrases)':'Lesson '+l)+'<small>'+cs.length+(cs.length===1?' word':' words')+' · '+pct+'% known</small><div class="bar"><i style="width:'+pct+'%"></i></div></label><span class="sw"><input type="checkbox" role="switch" id="'+id+'" data-b="'+esc(bn)+'" data-l="'+l+'"'+(B.lessons[l].on?' checked':'')+(locked(bn,l)?' disabled title="Switched on by your class"':'')+'><span></span></span></div>'+
       '<details class="words"><summary>Show words</summary><div class="wl">'+cs.map(c=>'<span class="hz">'+colorHz(c.hz,c.tones)+'</span><span>'+colorPy(c.py)+'</span><span>'+esc(mean(c))+'</span>').join('')+'</div></details><button class="linkbtn" data-wsb="'+esc(bn)+'" data-wsl="'+l+'">Print writing worksheet</button></div>'}).join('')+'</div>'}).join('');
   {const cw=el.querySelector('#clsw');if(cw)cw.onchange=()=>{S.set.cls=cw.checked?CLS[0].id:'';touch();applyClass();save();renderBooks()}}
+  el.querySelectorAll('[data-aud]').forEach(b=>b.onclick=()=>playAudioLesson(+b.dataset.aud));
+  if(session&&AUDIOS===null)loadAudioList();
   el.querySelectorAll('[data-wsb]').forEach(b=>b.onclick=()=>openSheet(b.dataset.wsb,+b.dataset.wsl));
   el.querySelectorAll('input[data-l]').forEach(i=>i.onchange=()=>{S.books[i.dataset.b].lessons[i.dataset.l].on=i.checked;touch();save();renderBooks()});
   el.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const B=S.books[b.dataset.all];for(const l in B.lessons)B.lessons[l].on=b.dataset.v==='1';applyClass();touch();save();renderBooks()})}
 
 /* ---------- Import ---------- */
-const libs={};function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load library: '+src));document.head.appendChild(s)})}
-async function getLibs(){if(!window.JSZip)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+const libs={};const SRI={"https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js": "sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG", "https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm-memory-growth.js": "sha384-HsZTUvpU2OF6Ji8M1RDRzicqZcrPbL3SJBk+mdTHEDDW2aBGac2IUl5f3I2ZQlHu", "https://cdn.jsdelivr.net/npm/fzstd@0.1.1/umd/index.js": "sha384-j11FJIL1HatEZOwEloCeZcNzDESMGs1ncTc2Kt0LgG0QpBU7lZHgyGU0Mif1OHeH", "https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js": "sha384-xd6VpwMU5AxPFzG/nyhXrW70SSR2usiUNV8RrA0wlOjYlCrZyzZC6JiR/mT51pm2", "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js": "sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ"};
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');if(SRI[src]){s.integrity=SRI[src];s.crossOrigin='anonymous'}s.referrerPolicy='no-referrer';s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load library: '+src));document.head.appendChild(s)})}
+async function getLibs(){if(!window.JSZip)await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
   if(!window.initSqlJs)await loadScript('https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm-memory-growth.js');
   if(!window.fzstd)await loadScript('https://cdn.jsdelivr.net/npm/fzstd@0.1.1/umd/index.js');
   return {JSZip:window.JSZip,initSqlJs:window.initSqlJs,fzstd:window.fzstd}}
@@ -763,6 +769,22 @@ function renderMW(el){document.getElementById('qinfo').textContent='';document.g
   el.querySelectorAll('[data-mw]').forEach(b=>b.onclick=()=>{q.picked=b.dataset.mw;st.n++;const L=dayLog();L.r++;if(q.picked===q.mw){st.ok++;L.c++}save();renderMW(el);speak(q.q.hz,false)});
   el.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say,false));
   const nx=document.getElementById('mwnext');if(nx)nx.onclick=()=>{st.cur=newMW();renderMW(el)}}
+
+/* ---------- Audio lessons (signed-in users, private Supabase bucket) ---------- */
+let AUDIOS=null,audioErr='';
+async function loadAudioList(){if(!sb||!session)return;try{const {data,error}=await sb.storage.from('lesson-audio').list('',{limit:200});if(error)throw error;
+  AUDIOS={};(data||[]).forEach(f=>{const m=(f.name||'').match(/(\d+)/);if(m&&/\.mp3$/i.test(f.name))AUDIOS[+m[1]]=f.name});audioErr=''}catch(e){AUDIOS={};audioErr=e.message||'error'}
+  if((location.hash||'#learn')==='#book')renderBooks()}
+function audioPanel(){if(!S.books[BOOK1])return '';
+  if(!session)return '<div class="panel apanel"><h2>Audio lessons</h2><p>Every lesson as an MP3 to listen on the go: each word read by a native speaker, its meaning and an example sentence. Audio lessons are for signed-in users only.</p><a class="btn pri" href="#account" style="text-decoration:none">Sign in</a></div>';
+  if(AUDIOS===null)return '<div class="panel apanel"><h2>Audio lessons</h2><p class="note">Loading …</p></div>';
+  const ls=Object.keys(AUDIOS).map(Number).sort((a,b)=>a-b);
+  if(!ls.length)return '<div class="panel apanel"><h2>Audio lessons</h2><p class="note">'+(audioErr?'Could not load the audio lessons ('+esc(audioErr)+').':'No audio lessons have been added yet.')+'</p></div>';
+  return '<div class="panel apanel"><h2>Audio lessons</h2><p class="note">Words read by a native speaker, with meaning and example sentence. Tap a lesson to play.</p><div class="alist">'+ls.map(l=>'<button class="pill" data-aud="'+l+'">'+(l===0?'Warm-up':'Lesson '+l)+'</button>').join('')+'</div><div id="aplayer"></div></div>'}
+async function playAudioLesson(l){const box=document.getElementById('aplayer');if(!box||!AUDIOS[l])return;box.innerHTML='<p class="note">Loading …</p>';
+  try{const {data,error}=await sb.storage.from('lesson-audio').createSignedUrl(AUDIOS[l],3600);if(error)throw error;
+    box.innerHTML='<p style="margin:10px 0 4px;font-weight:800">'+(l===0?'Warm-up':'Lesson '+l)+'</p><audio controls autoplay preload="auto" style="width:100%"></audio>';box.querySelector('audio').src=data.signedUrl}
+  catch(e){box.innerHTML='<p class="note err">Could not play this lesson: '+esc(e.message||'error')+'</p>'}}
 /* ---------- Stats & streak ---------- */
 const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg>';
 const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
@@ -920,11 +942,11 @@ function renderAcct(){const el=document.getElementById('acctbox');if(!el)return;
     finally{btn.disabled=false}}}
 function initAccounts(){renderChip();
   loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js').then(()=>{
-    sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
+    sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
     sb.auth.onAuthStateChange((ev,s)=>{const was=!!session;session=s;
       if(ev==='PASSWORD_RECOVERY'){recovery=true;location.hash='#account'}
       if(s&&(!was||ev==='SIGNED_IN')){acctNote='';setTimeout(()=>syncNow().then(()=>{route()}),0)}
-      if(!s)setSync('');renderChip();renderAcct()});
+      if(!s)setSync('');if(!!s!==was){AUDIOS=null;if((location.hash||'#learn')==='#book')renderBooks()}renderChip();renderAcct()});
     renderChip();renderAcct()}).catch(()=>{sbFail=true;renderChip();renderAcct()})}
 /* ---------- Navigation ---------- */
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;S.set.mode=mode;save();document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));buildQueue();next()});

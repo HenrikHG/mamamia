@@ -704,8 +704,8 @@ let resetArm=false;document.getElementById('breset').onclick=async e=>{if(!reset
 /* ---------- Sentences, writing, measure words ---------- */
 let SENT={},MWQ=[],mwState=null;
 const BOOK1='Boya Elementary I';
-const MWPY={'个':'gè','口':'kǒu','条':'tiáo','瓶':'píng','盒':'hé','节':'jié','件':'jiàn','辆':'liàng','块':'kuài'};
-const MWL={'个':4,'口':10,'条':10,'瓶':9,'盒':9,'节':12,'件':14,'辆':14,'块':9};
+const MWPY={'个':'gè','口':'kǒu','条':'tiáo','瓶':'píng','盒':'hé','节':'jié','件':'jiàn','辆':'liàng','块':'kuài','束':'shù'};
+const MWL={'个':4,'口':10,'条':10,'瓶':9,'盒':9,'节':12,'件':14,'辆':14,'块':9,'束':15};
 async function loadExtras(){try{const a=await fetch('sentences.json').then(r=>r.json());SENT={};a.forEach(x=>(SENT[x.k]=SENT[x.k]||[]).push(x))}catch(e){}
   try{MWQ=await fetch('measure.json').then(r=>r.json())}catch(e){}}
 function sentsOf(c){if(c.book!==BOOK1)return [];const own=SENT[c.lesson+'|'+c.hz];if(own&&own.length)return own;

@@ -731,7 +731,7 @@ async function drawStrokes(hz){const box=document.getElementById('strokes');if(!
 /* worksheet */
 async function openSheet(book,lesson){const cs=Object.values(S.cards).filter(c=>c.book===book&&c.lesson===lesson);
   let ov=document.getElementById('sheet');if(!ov){ov=document.createElement('div');ov.id='sheet';document.body.appendChild(ov)}
-  ov.innerHTML='<div class="sheetbar"><b>Worksheet: '+esc(book)+', '+(lesson===0?'warm-up':'lesson '+lesson)+'</b><label class="chk" style="margin:0"><input type="checkbox" id="wsent" checked> Example sentences</label><button class="btn pri" id="wprint">Print / save as PDF</button><button class="btn ghost" id="wclose">Close</button></div><div class="sheetpage" id="sheetpage"><p class="note">Loading stroke order …</p></div>';
+  ov.innerHTML='<div class="sheetbar"><b>Worksheet: '+esc(book)+', '+(lesson===0?'warm-up':'lesson '+lesson)+'</b><label class="chk" style="margin:0"><input type="checkbox" id="wsent" checked> Example sentences</label><label class="chk" style="margin:0"><input type="checkbox" id="wnew"> Only new characters</label><button class="btn pri" id="wprint">Print / save as PDF</button><button class="btn ghost" id="wclose">Close</button></div><div class="sheetpage" id="sheetpage"><p class="note">Loading stroke order …</p></div>';
   document.body.classList.add('sheet-open');
   document.getElementById('wclose').onclick=()=>{document.body.classList.remove('sheet-open');ov.remove()};
   document.getElementById('wprint').onclick=()=>{try{window.print()}catch(e){}};
@@ -741,16 +741,16 @@ async function openSheet(book,lesson){const cs=Object.values(S.cards).filter(c=>
   const glyph=(ch,upto,cls)=>{const d=data[ch];if(!d)return '<span class="fallback hz">'+esc(ch)+'</span>';const n=upto==null?d.strokes.length:upto;
     return '<svg viewBox="0 0 1024 1024" class="'+cls+'"><g transform="translate(0,900) scale(1,-1)">'+d.strokes.map((p,i)=>'<path d="'+p+'" fill="'+(i<n?(cls==='trace'?'#cfcfcf':(i===n-1&&upto!=null?'#d9362b':'#1d1620')):'#eeeeee')+'"/>').join('')+'</g></svg>'};
   const cell=(inner)=>'<div class="wc">'+TZG+inner+'</div>';
-  const render=()=>{const withS=document.getElementById('wsent').checked;
+  const render=()=>{const withS=document.getElementById('wsent').checked;const onlyNew=document.getElementById('wnew').checked;const seen=new Set();if(onlyNew)Object.values(S.cards).forEach(c=>{if(c.book===book&&c.lesson<lesson)[...c.hz].forEach(ch=>seen.add(ch))});
     let h='<h1 class="sh1">'+esc(book)+' · '+(lesson===0?'Warm-up':'Lesson '+lesson)+' · Writing practice</h1>';
-    cs.forEach(c=>{h+='<section class="wsw"><div class="wsh"><span class="hz wbig">'+esc(c.hz)+'</span><span class="wpy">'+esc(c.py)+'</span><span class="wm">'+esc(mean(c))+'</span></div>';
-      [...c.hz].filter(ch=>/[㐀-鿿]/.test(ch)).forEach(ch=>{const d=data[ch];const n=d?d.strokes.length:0;
+    cs.forEach(c=>{const cl=[...c.hz].filter(ch=>/[㐀-鿿]/.test(ch)&&!(onlyNew&&seen.has(ch)));cl.forEach(ch=>{if(onlyNew)seen.add(ch)});if(onlyNew&&!cl.length)return;h+='<section class="wsw"><div class="wsh"><span class="hz wbig">'+esc(c.hz)+'</span><span class="wpy">'+esc(c.py)+'</span><span class="wm">'+esc(mean(c))+'</span></div>';
+      [...new Set(cl)].forEach(ch=>{const d=data[ch];const n=d?d.strokes.length:0;
         h+='<div class="order">'+(d?Array.from({length:n},(_,i)=>'<div class="oc">'+glyph(ch,i+1,'step')+'</div>').join(''):'')+'</div>';
         h+='<div class="prow">'+cell(glyph(ch,null,'trace'))+cell(glyph(ch,null,'trace'))+cell(glyph(ch,null,'trace'))+Array.from({length:7},()=>cell('')).join('')+'</div>'});
       if(withS)sentsOf(c).forEach(x=>{const n=[...x.hz].filter(ch=>/[㐀-鿿]/.test(ch)).length;h+='<div class="wss"><div class="hz">'+esc(x.hz)+'</div><div class="wpy">'+esc(x.py)+'</div><div class="prow">'+Array.from({length:n},()=>cell('')).join('')+'</div></div>'});
       h+='</section>'});
     document.getElementById('sheetpage').innerHTML=h};
-  render();document.getElementById('wsent').onchange=render}
+  render();document.getElementById('wsent').onchange=render;document.getElementById('wnew').onchange=render}
 /* measure words */
 function maxLesson(){const B=S.books[BOOK1];if(!B)return 0;let m=0;for(const l in B.lessons)if(B.lessons[l].on)m=Math.max(m,+l);return m}
 function newMW(){const L=maxLesson(),pool=MWQ.filter(x=>+x.k.split('|')[0]<=L);if(!pool.length)return null;

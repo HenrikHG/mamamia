@@ -228,7 +228,7 @@ textarea{min-height:140px}
 <section class="view" id="v-import">
   <div class="panel">
     <h2>Import an Anki deck</h2>
-    <p>Boya Elementary I is already built in (724 words, 31 lessons, English and German meanings). Here you can add an Anki deck with audio, for example “Boya_Chinese_Elementary_I_3rdEd” from AnkiWeb. Its recordings stay on your device only.</p>
+    <p>Boya Elementary I (724 words, 31 lessons, English and German meanings) and Boya Elementary II (2nd edition, 836 words, 25 lessons, English meanings) are already built in. Here you can add an Anki deck with audio, for example “Boya_Chinese_Elementary_I_3rdEd” from AnkiWeb. Its recordings stay on your device only.</p>
     <label class="f" for="apkg">Deck file (.apkg)</label>
     <input type="file" id="apkg" accept=".apkg,.colpkg,application/zip">
     <div class="prog" id="iprog"><i></i></div>
@@ -536,12 +536,14 @@ const ICON={spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
   mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'};
 function needWelcome(){return !S.set.welcomed&&!session&&!Object.keys(S.srs).length}
 function renderWelcome(el){const c=CLS&&CLS[0];
-  el.innerHTML='<div class="card welcome"><h2>Welcome to Mǎ Mǎ Mia!</h2><p>Learn the vocabulary of <b>Boya Chinese Elementary I</b> with flashcards, colour-coded tones and a tone check for your own voice.</p><p><b>How do you want to start?</b></p>'+
+  el.innerHTML='<div class="card welcome"><h2>Welcome to Mǎ Mǎ Mia!</h2><p>Learn the vocabulary of <b>Boya Chinese Elementary I and II</b> with flashcards, colour-coded tones and a tone check for your own voice.</p><p><b>How do you want to start?</b></p>'+
    (c?'<button class="choice" id="wclass"><b>Follow my class</b><span>'+esc(c.name)+' – switches on lessons 1–'+(+c.lesson)+' now, and new lessons when the class moves on.</span></button>':'')+
    '<button class="choice" id="wself"><b>Choose lessons myself</b><span>Pick the lessons you want in the Book tab.</span></button>'+
+   '<button class="choice" id="wbook2"><b>I\'m using Book II</b><span>Boya Elementary II: starts with lesson 1 of Book II. More lessons in the Book tab.</span></button>'+
    '<p class="note">Already have an account? <a href="#account">Sign in</a> to bring your progress to this device.</p></div>';
   document.getElementById('qinfo').textContent='';document.getElementById('linfo').textContent='';
   const wc=document.getElementById('wclass');if(wc)wc.onclick=()=>{S.set.welcomed=true;S.set.cls=c.id;touch();applyClass();save();buildQueue();next();renderChip()};
+  document.getElementById('wbook2').onclick=()=>{S.set.welcomed=true;const B1=S.books[BOOK1],B2=S.books[BOOK2];if(B1)for(const l in B1.lessons)B1.lessons[l].on=false;if(B2&&B2.lessons[1])B2.lessons[1].on=true;touch();save();location.hash='#book'};
   document.getElementById('wself').onclick=()=>{S.set.welcomed=true;save();location.hash='#book'}}
 function legend(){if(S.set.noColor)return '';return '<details class="tlegend"><summary><span class="t1">1</span><span class="t2">2</span><span class="t3">3</span><span class="t4">4</span><span class="t5">·</span> Why are the characters coloured?</summary><p>Each colour is a tone, so you see the tone as well as hear it: <b class="t1">red</b> 1st tone (mā, high and level), <b class="t2">orange</b> 2nd (má, rising), <b class="t3">green</b> 3rd (mǎ, low, dipping), <b class="t4">blue</b> 4th (mà, falling), <b class="t5">grey</b> neutral (ma). You can switch the colours off in Settings.</p></details>'}
 function trickyCards(){return activeCards().filter(c=>['lesen','hoeren','sprechen','schreiben'].some(m=>{const r=S.srs[c.id+'#'+m];return r&&(r.lapses>=2||(r.lapses>=1&&r.ease<2.1))}))}
@@ -617,7 +619,7 @@ async function loadClasses(){try{const j=await fetch('class.json?t='+Math.floor(
 function classPanel(){if(!CLS||!CLS.length)return '';const c=CLS[0],on=S.set.cls===c.id,d=new Date(c.updated+'T12:00:00');
   return '<div class="book classp"><div class="bookhead"><div class="lrow" style="width:100%"><label class="lname" for="clsw" style="font-size:18px">Synchronize with class progress<small>'+esc(c.name)+' · class is at lesson '+(+c.lesson)+' of '+esc(c.book)+' · updated '+d.toLocaleDateString([], {day:'numeric',month:'short'})+'</small></label><span class="sw"><input type="checkbox" role="switch" id="clsw"'+(on?' checked':'')+'><span></span></span></div></div>'+
    '<p class="note" style="padding:0 18px 12px;margin:0">'+(on?'Lessons up to '+(+c.lesson)+' are switched on for you, and new ones switch on automatically when the class moves on. You can still switch on later lessons yourself.':'Switch this on to follow your class: all lessons up to the current one are switched on automatically.')+'</p></div>'}
-function renderBooks(){const el=document.getElementById('books'),names=Object.keys(S.books).sort((a,b)=>(a.startsWith('Demo'))-(b.startsWith('Demo'))||a.localeCompare(b));
+function renderBooks(){const el=document.getElementById('books'),anyOn=n=>Object.values(S.books[n].lessons).some(x=>x.on),names=Object.keys(S.books).sort((a,b)=>(a.startsWith('Demo'))-(b.startsWith('Demo'))||anyOn(b)-anyOn(a)||a.localeCompare(b));
   if(!names.length){el.innerHTML='<div class="panel empty"><h2>No book yet</h2><p>Import a deck under “Import”.</p></div>';return}
   el.innerHTML=classPanel()+audioPanel()+names.map(bn=>{const B=S.books[bn],ls=Object.keys(B.lessons).map(Number).sort((a,b)=>a-b),cards=Object.values(S.cards).filter(c=>c.book===bn);
     const on=ls.filter(l=>B.lessons[l].on).length;
@@ -709,7 +711,7 @@ let resetArm=false;document.getElementById('breset').onclick=async e=>{if(!reset
 
 /* ---------- Sentences, writing, measure words ---------- */
 let SENT={},MWQ=[],mwState=null;
-const BOOK1='Boya Elementary I';
+const BOOK1='Boya Elementary I',BOOK2='Boya Elementary II (2nd ed.)';
 const MWPY={'个':'gè','口':'kǒu','条':'tiáo','瓶':'píng','盒':'hé','节':'jié','件':'jiàn','辆':'liàng','块':'kuài','束':'shù'};
 const MWL={'个':4,'口':10,'条':10,'瓶':9,'盒':9,'节':12,'件':14,'辆':14,'块':9,'束':15};
 async function loadExtras(){try{const a=await fetch('sentences.json').then(r=>r.json());SENT={};a.forEach(x=>(SENT[x.k]=SENT[x.k]||[]).push(x))}catch(e){}
@@ -956,9 +958,12 @@ function route(){let v=(location.hash||'#learn').slice(1);if(/access_token|error
   if(ok==='learn'){buildQueue();next();soundCheckBanner()}if(ok==='book')renderBooks();if(ok==='stats')renderStats();if(ok==='settings'){document.getElementById('scol').checked=!S.set.noColor;runChecks();document.getElementById('slang').value=S.set.lang||'en';sn.value=S.set.newPerDay;document.getElementById('sgoal').value=S.set.goal||30;sr.value=S.set.rate;loadVoices();renderAcct();if(toAcct)setTimeout(()=>document.getElementById('set-account').scrollIntoView({block:'start'}),50)}}
 addEventListener('hashchange',route);
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(cur&&document.getElementById('cv'))showResult(cur,sandhi(cur.hz,cur.tones))},150)});
-async function preload(){const BN='Boya Elementary I';if(S.books[BN]&&S.books[BN].v===5)return;try{const d=await fetch('boya.json').then(r=>r.json());
+async function preload(){await Promise.all([preload1(),preload2()]);save()}
+async function preload1(){const BN=BOOK1;if(S.books[BN]&&S.books[BN].v===5)return;try{const d=await fetch('boya.json').then(r=>r.json());
     for(const id in S.cards)if(S.cards[id].book==='Demo')delete S.cards[id];delete S.books['Demo'];
-    const old=S.books[BN];d.forEach(w=>{const id=addCard(BN,w.l,w.hz,w.py,w.de,w.a?'audio/'+w.a:null,w.t,w.en);S.cards[id].pre=1});S.books[BN].v=5;if(!old){S.books[BN].lessons[0].on=true;S.books[BN].lessons[1].on=true}save()}catch(e){if(!Object.keys(S.cards).length){seedDemo();save()}}}
+    const old=S.books[BN];d.forEach(w=>{const id=addCard(BN,w.l,w.hz,w.py,w.de,w.a?'audio/'+w.a:null,w.t,w.en);S.cards[id].pre=1});S.books[BN].v=5;if(!old){S.books[BN].lessons[0].on=true;S.books[BN].lessons[1].on=true}}catch(e){if(!Object.keys(S.cards).length)seedDemo()}}
+async function preload2(){const BN=BOOK2;if(S.books[BN]&&S.books[BN].v===1)return;try{const d=await fetch('boya2.json').then(r=>r.json());
+    d.forEach(w=>{const id=addCard(BN,w.l,w.hz,w.py,w.de||'',null,w.t,w.en);S.cards[id].pre=1});S.books[BN].v=1}catch(e){}}
 (async()=>{await openDB();const s=await dbGet('kv','state');if(s&&s.cards)S=Object.assign(S,s,{set:Object.assign(S.set,s.set||{}),log:s.log||{}});if(S.set.gv!==2){if(!S.set.goal||S.set.goal===10)S.set.goal=30;S.set.gv=2}await preload();
   mode=S.set.mode||'lesen';document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));document.body.classList.toggle('nocolor',!!S.set.noColor);loadVoices();route();initAccounts();loadClasses();loadExtras().then(()=>{if((location.hash||'#learn')==='#learn'&&cur&&shown)renderStudy()})})();
 }
